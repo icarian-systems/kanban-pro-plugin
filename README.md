@@ -1,35 +1,47 @@
 # Kanban for Professionals
 
-Local-first Kanban / project-management boards for [Obsidian](https://obsidian.md). Plan work on a drag-and-drop board, then slice the same cards as a table, a list, or a dashboard — all stored as plain markdown in your vault.
+Kanban boards for Obsidian that open the boards you already have. Plan on a drag-and-drop board, then look at the same cards as a table or a list. Everything is stored as plain markdown in your vault.
 
-![Kanban for Professionals — board view](docs/01-hero-board.png)
+![Kanban for Professionals: board view](docs/01-hero-board.png)
 
-> **Compatible with your existing boards.** Kanban for Professionals reads and writes the same `kanban-plugin: board` markdown format used by the community [Kanban plugin](https://github.com/mgmeyers/obsidian-kanban), so your current boards open without conversion or data loss. (This is an independent project, not affiliated with or endorsed by that plugin or its authors.)
+**Free:** Board, Table and List views, drag-and-drop with undo/redo, inline metadata, embeds, and a board validator. **Pro ($5.99 one-time, covers all 1.x updates):** Saved Views, Dashboard, recurring cards, time tracking and calendar export. [Free vs Pro](#free-vs-pro)
 
----
+## Already have Kanban boards?
 
-## Features
+Kanban for Professionals reads and writes the same `kanban-plugin: board` markdown format as the community [Kanban plugin](https://github.com/mgmeyers/obsidian-kanban). Your existing boards open without conversion.
 
-**Free**
+To check before you trust it with a real board, run **Validate board**. It round-trips the file through the parser and reports any byte-level difference.
 
-- **Board, Table, and List views** of the same cards — switch with one click, no duplication.
-- **Drag-and-drop** cards between lanes, with gesture-scoped **undo / redo**.
-- **Inline editing** on the card, plus a **detail panel** for the full card.
-- **Embed boards** inside other notes with a `kanban-plugin` code block.
-- **Inline metadata** — due dates, tags, priorities, and Dataview fields are parsed into chips ([syntax below](#working-with-cards)).
-- **Board validator** that round-trips your file and reports any byte-level diff, so you can trust the format is preserved.
+This is an independent project, not affiliated with or endorsed by that plugin or its authors.
 
-**Pro** — _$5.99, lifetime ([details](#pro-features--pricing))_
+## What you get for free
 
-- **Saved Views** — named, reusable filters (Due this week, Assigned to me, Overdue, Recurring, and your own).
-- **Dashboard** — overdue / due-soon counters and rollups across the board.
-- **Recurrence** — repeating cards via `[rrule:: …]`, natural-language `[repeats:: …]`, or the 🔁 emoji.
-- **Time tracking** — a per-card timer with an active-timer pill in the right rail.
-- **Calendar (.ics) export** and **GitHub Issues** sync.
+- **Board, Table and List views** of the same cards. Switch with one click; nothing is duplicated.
+- **Drag-and-drop** between lanes, with gesture-scoped undo and redo.
+- **Inline editing** on the card, plus a detail panel for description, subtasks, due date and tags.
+- **Embed a board** in any note with a `kanban-plugin` code block.
+- **Inline metadata**: due dates, tags, priorities and Dataview fields become chips. The raw tokens stay in your markdown, so Dataview and Tasks keep working ([syntax below](#working-with-cards)).
+- **Works on mobile** (Obsidian for iOS and Android).
+- **No analytics or telemetry.** Boards never leave your vault.
 
 | Saved Views & right rail | Table view |
 |---|---|
 | ![Saved Views](docs/02-saved-views.png) | ![Table view](docs/03-table-view.png) |
+
+## Free vs Pro
+
+| | Free | Pro |
+|---|---|---|
+| Board, Table, List views | ✅ | ✅ |
+| Drag-and-drop, undo/redo, inline editing, embeds | ✅ | ✅ |
+| Inline metadata, board validator | ✅ | ✅ |
+| Saved Views (named, reusable filters) | | ✅ |
+| Dashboard (overdue / due-soon counters, rollups) | | ✅ |
+| Recurring cards | | ✅ |
+| Time tracking (per-card timer) | | ✅ |
+| Calendar (.ics) export | | ✅ |
+
+Your boards are never locked. They are plain markdown and open without a licence.
 
 ---
 
@@ -63,7 +75,7 @@ A guided walkthrough is always available via **Kanban for Professionals: Show ge
 
 ### Opening an existing board
 
-Any note whose frontmatter contains `kanban-plugin: board` opens as a board automatically — including boards made with the original Kanban plugin. Nothing to convert.
+Any note whose frontmatter contains `kanban-plugin: board` opens as a board automatically, including boards made with the original Kanban plugin. Nothing to convert.
 
 ### On mobile
 
@@ -87,8 +99,8 @@ Type these tokens directly into a card's text and Kanban for Professionals rende
 | A tag | `#tag` | `#backend` `#client/acme` |
 | An assignee / any field | `[key:: value]` | `[assignee:: rosa]` |
 | A priority | `🔺 ⏫ 🔼 🔽 🔻` | `Ship release ⏫` |
-| A repeating card (RFC 5545) | `[rrule:: …]` | `[rrule:: FREQ=WEEKLY;BYDAY=MO]` |
-| A repeating card (plain English) | `[repeats:: …]` | `[repeats:: every monday at 9am]` |
+| A repeating card (RFC 5545) _(Pro)_ | `[rrule:: …]` | `[rrule:: FREQ=WEEKLY;BYDAY=MO]` |
+| A repeating card (plain English) _(Pro)_ | `[repeats:: …]` | `[repeats:: every monday at 9am]` |
 | A block reference | `^id` (line end) | `^card-42` |
 
 Kanban for Professionals also recognizes the broader [Tasks plugin](https://publish.obsidian.md/tasks/) emoji set (⏳ scheduled, 🛫 start, ✅ done, ❌ cancelled, ➕ created, 🆔 id, 🏁 on-completion). The full grammar lives in [`docs/inline-meta.ebnf`](docs/inline-meta.ebnf).
@@ -97,10 +109,10 @@ Kanban for Professionals also recognizes the broader [Tasks plugin](https://publ
 
 ## Views
 
-- **Board** — the classic Kanban columns; drag cards between lanes.
-- **Table** — a sortable grid (title, lane, due, tags, assignee, status). Good for scanning a lot of cards at once.
-- **List** — a compact, linear read of every card.
-- **Dashboard** _(Pro)_ — overdue / due-soon counters and cross-lane rollups.
+- **Board**: the classic Kanban columns; drag cards between lanes.
+- **Table**: a sortable grid (title, lane, due, tags, assignee, status). Good for scanning a lot of cards at once.
+- **List**: a compact, linear read of every card.
+- **Dashboard** _(Pro)_: overdue / due-soon counters and cross-lane rollups.
 
 The **right rail** holds Saved Views, the active timer, linked notes, and integrations. Use the **Filter** and **Search** controls in the toolbar to narrow any view.
 
@@ -108,7 +120,7 @@ The **right rail** holds Saved Views, the active timer, linked notes, and integr
 
 ## Commands
 
-Open the command palette with `Cmd/Ctrl+P`; every entry is prefixed **Kanban for Professionals:**. None ship with a default hotkey — assign your own under **Settings → Hotkeys**.
+Open the command palette with `Cmd/Ctrl+P`; every entry is prefixed **Kanban for Professionals:**. None ship with a default hotkey. Assign your own under **Settings → Hotkeys**.
 
 | Command | What it does |
 |---|---|
@@ -130,10 +142,10 @@ Open the command palette with `Cmd/Ctrl+P`; every entry is prefixed **Kanban for
 
 Open **Settings → Community plugins → Kanban for Professionals** (or the gear on the plugin). The settings are grouped into tabs:
 
-- **General** — board defaults and behavior.
-- **Appearance** — view and styling options.
-- **Pro** — license status, activation, revalidation, and deactivation.
-- **Integrations** — GitHub Issues sync and Calendar (.ics) export _(both Pro)_.
+- **General**: board defaults and behavior.
+- **Appearance**: view and styling options.
+- **Pro**: license status, activation, revalidation, and deactivation.
+- **Integrations**: Calendar (.ics) export _(Pro)_.
 
 | Pro / license | Integrations |
 |---|---|
@@ -141,13 +153,26 @@ Open **Settings → Community plugins → Kanban for Professionals** (or the gea
 
 ---
 
-## Pro features & pricing
+## Pro
 
-Kanban for Professionals is **free to install and use** for all free-tier features. Pro unlocks Saved Views, the Dashboard, recurrence, time tracking, and the GitHub / calendar integrations.
+Pro adds five features to the free plugin. It costs **$5.99, paid once**, and that covers all 1.x updates. There is no subscription.
 
-**Limited time: $5.99 for lifetime access.** Buy a license from the [Kanban for Professionals checkout](https://icarian-systems.lemonsqueezy.com/checkout/buy/d404fb1f-3961-4a3a-9715-8eb4d784fa5e), then paste your email + key under **Settings → Pro → Activate**.
+| Feature | What it does |
+|---|---|
+| **Saved Views** | Name a filter once (Due this week, Assigned to me, Overdue, Recurring, or your own) and reuse it from the right rail. |
+| **Dashboard** | Overdue and due-soon counters and rollups across your boards. |
+| **Recurrence** | Cards that repeat: `[rrule:: …]` (RFC 5545), plain English such as `[repeats:: every monday at 9am]`, or the 🔁 emoji. |
+| **Time tracking** | A timer on each card, with an active-timer pill in the right rail. |
+| **Calendar export** | Writes an `.ics` file of every dated card next to the board file. |
 
-License verification runs **entirely offline** against bundled public keys; Pro automatically revalidates about once a week. Your boards and data are never gated — deactivating a license preserves everything.
+**Free stays free.** Pro doesn't remove or limit anything in the free plugin, and your boards stay plain markdown whether or not you have a licence. Deactivating a licence preserves everything.
+
+**How to buy and activate**
+
+1. Buy a licence at the [checkout page](https://icarian-systems.lemonsqueezy.com/checkout/buy/d404fb1f-3961-4a3a-9715-8eb4d784fa5e). <!-- TEMPORARY: Lemon Squeezy stops processing 2027-03-31; replace with the Stripe link at migration -->
+2. In Obsidian, open **Settings → Kanban for Professionals → Pro**, enter the email and key from your purchase, and click **Activate**.
+
+**How licensing works.** Activating needs an internet connection once, to exchange your key for a signed token. After that the token is checked offline on your device. Pro revalidates about once a week and keeps working through offline periods. Network use is limited to activation and revalidation (see [Privacy](#privacy--network-use)).
 
 By [Icarian Systems](https://icariansystems.com).
 
@@ -155,10 +180,11 @@ By [Icarian Systems](https://icariansystems.com).
 
 ## Privacy & network use
 
-Your boards are stored entirely as **local markdown** in your vault. Nothing is uploaded, and the plugin works fully offline. It makes network requests **only** in these cases:
+Your boards are stored entirely as **local markdown** in your vault. Nothing is uploaded, and the plugin works offline. The only network requests it makes are for Pro licensing:
 
-- **Activating / revalidating a license** — exchanging a purchased key for a signed token and periodic revalidation / revocation checks. (Verification itself is offline; the network is only used to obtain and refresh the token.)
-- **Optional integrations you turn on** — GitHub Issues sync and calendar export. These are **off by default** and only contact a service after you enable and authenticate them.
+- **Activating / revalidating a license**: exchanging a purchased key for a signed token, plus periodic revalidation / revocation checks. Verifying the token happens offline against bundled public keys; the network is only used to obtain and refresh it.
+
+Calendar (.ics) export writes a file into your vault and contacts no service.
 
 No analytics or telemetry are collected. All HTTP goes through Obsidian's `requestUrl` (CORS-safe, mobile-compatible).
 
