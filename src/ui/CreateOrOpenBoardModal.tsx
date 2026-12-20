@@ -17,6 +17,8 @@ export interface CreateOrOpenBoardModalCallbacks {
   onCreate: () => void | Promise<void>;
   /** Invoked when the user picks an existing kanban-formatted file. */
   onOpen: (file: TFile) => void | Promise<void>;
+  /** Invoked when the user picks "From template…". */
+  onFromTemplate: () => void | Promise<void>;
 }
 
 export class CreateOrOpenBoardModal extends Modal {
@@ -52,6 +54,12 @@ export class CreateOrOpenBoardModal extends Modal {
     openBtn.addEventListener('click', () => {
       this.close();
       new ExistingBoardSuggestModal(this.app, this.callbacks.onOpen).open();
+    });
+
+    const templateBtn = buttonRow.createEl('button', { text: 'From template…' });
+    templateBtn.addEventListener('click', () => {
+      this.close();
+      void this.callbacks.onFromTemplate();
     });
 
     // Autofocus the primary action so Enter creates immediately.

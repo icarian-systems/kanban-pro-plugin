@@ -93,6 +93,7 @@ describe('Pro pane — activate-success scrubs legacy licenseToken', () => {
       github: { accessToken: null },
       calendar: { icsExportEnabled: false },
       hasSeenOnboarding: true,
+      hasSeenPlan2027Notice: false,
     };
     const saveSettings = vi.fn(async () => {});
     const host = {
@@ -146,6 +147,7 @@ describe('Pro pane — activate-success scrubs legacy licenseToken', () => {
       github: { accessToken: null },
       calendar: { icsExportEnabled: false },
       hasSeenOnboarding: true,
+      hasSeenPlan2027Notice: false,
     };
     const saveSettings = vi.fn(async () => {});
     const host = {

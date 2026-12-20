@@ -26,6 +26,15 @@ import {
 import { parseBoard, serializeBoard } from '@/core/parser';
 import { renderSettingsBlock } from '@/core/parser/settingsBlock';
 import { licenseFSM } from '@/pro/license/state';
+import { BoardTemplateModal } from '@/ui/BoardTemplateModal';
+import {
+  PERSONAL_PLAN_2027_BASENAME,
+  renderPersonalPlan2027Markdown,
+} from '@/ui/boardTemplates';
+import {
+  Plan2027NoticeModal,
+  maybeShowPlan2027Notice,
+} from '@/ui/Plan2027Notice';
 import {
   createTemplateStore,
   type TemplateStore,
@@ -102,6 +111,8 @@ export default class KanbanProPlugin extends Plugin {
     log.info(`loading ${this.manifest.name} ${this.manifest.version}`);
 
     await this.loadSettings();
+    // Captured BEFORE onboarding can flip it: true => existing user updating.
+    const wasExistingUser = this.settings.hasSeenOnboarding;
 
     // Hidden override for the license server base URL — set via the
     // Obsidian dev console or by editing data.json. Must run BEFORE
@@ -173,6 +184,7 @@ export default class KanbanProPlugin extends Plugin {
       new CreateOrOpenBoardModal(this.app, {
         onCreate: () => this.createNewBoard(),
         onOpen: (file) => this.openBoardFile(file),
+        onFromTemplate: () => this.openBoardTemplateModal(),
       }).open();
     });
 
@@ -193,8 +205,15 @@ export default class KanbanProPlugin extends Plugin {
         new CreateOrOpenBoardModal(this.app, {
           onCreate: () => this.createNewBoard(),
           onOpen: (file) => this.openBoardFile(file),
+          onFromTemplate: () => this.openBoardTemplateModal(),
         }).open();
       },
+    });
+
+    this.addCommand({
+      id: 'kanban-pro-create-board-from-template',
+      name: 'Create board from template',
+      callback: () => this.openBoardTemplateModal(),
     });
 
     this.addCommand({
@@ -534,6 +553,20 @@ export default class KanbanProPlugin extends Plugin {
       queueMicrotask(openOnce);
     }
 
+    // One-time "Plan 2027" notice (existing free users only, once).
+    this.app.workspace.onLayoutReady(() => {
+      const id = window.setTimeout(() => {
+        void maybeShowPlan2027Notice({
+          tier: licenseFSM.getGate().tier,
+          wasExistingUser,
+          settings: this.settings,
+          saveSettings: () => this.saveSettings(),
+          open: () => new Plan2027NoticeModal(this.app).open(),
+        });
+      }, 3000);
+      this.register(() => clearTimeout(id));
+    });
+
     // Compatibility mode → CSS class on every Kanban leaf container. We
     // listen to the General-pane's custom event so the toggle takes effect
     // without a leaf reload.
@@ -724,6 +757,23 @@ export default class KanbanProPlugin extends Plugin {
         active: true,
       });
     }
+  }
+
+  private openBoardTemplateModal(): void {
+    new BoardTemplateModal(this.app, {
+      isPro: () => licenseFSM.getGate().tier === 'pro',
+      onBlank: () => this.createNewBoard(),
+      onPersonalPlan2027: () => this.createPersonalPlan2027Board(),
+    }).open();
+  }
+
+  private async createPersonalPlan2027Board(): Promise<void> {
+    const path = this.uniqueBoardPath(PERSONAL_PLAN_2027_BASENAME);
+    const file = (await (this.app.vault as unknown as {
+      create: (p: string, c: string) => Promise<TFile>;
+    }).create(path, renderPersonalPlan2027Markdown())) as TFile;
+    const leaf = this.app.workspace.getLeaf(true);
+    await leaf.openFile(file);
   }
 
   /**

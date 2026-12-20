@@ -242,10 +242,14 @@ export class Modal {
   app: App;
   containerEl: HTMLElement;
   contentEl: HTMLElement;
+  modalEl: HTMLElement;
+  titleEl: HTMLElement;
   constructor(app: App) {
     this.app = app;
     this.containerEl = document.createElement('div');
     this.contentEl = document.createElement('div');
+    this.modalEl = document.createElement('div');
+    this.titleEl = document.createElement('div');
   }
   open() {}
   close() {}
