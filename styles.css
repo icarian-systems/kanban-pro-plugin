@@ -4698,6 +4698,41 @@ body.theme-dark .markdown-rendered .kp-embed {
   color: var(--kp-text-muted);
 }
 
+/* ---- Board template chooser (1.0.10) ---- */
+.kp-board-template-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.kp-board-template-row {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+  height: auto;
+  padding: 10px 12px;
+  text-align: left;
+  white-space: normal;
+}
+.kp-board-template-name {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 600;
+}
+.kp-board-template-desc {
+  font-size: 0.85em;
+  color: var(--text-muted);
+}
+.kp-pro-badge {
+  font-size: 0.7em;
+  font-weight: 600;
+  padding: 1px 6px;
+  border-radius: 8px;
+  background: var(--interactive-accent);
+  color: var(--text-on-accent);
+}
+
 /* ===== src/styles/recoveryDiff.css ===== */
 /* ============================================================
    Kanban Pro — Sync recovery diff view

@@ -4,6 +4,23 @@ All notable changes to Kanban Pro are documented here. Format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); the project
 adheres to [Semantic Versioning](https://semver.org/).
 
+## [1.0.10] — 2026-12-20
+
+### Added
+
+- **"2027 Personal Plan" board template (Pro).** A new "Create board from
+  template" command (and a "From template…" button in the ribbon chooser)
+  offers a blank board, or a ready-made year planner: Someday → 2027 goals →
+  This quarter → This month → Done, with sample cards for health, money,
+  relationships, learning, home and fun. Free users who pick it are taken to
+  the Pro settings; no file is created.
+- **A one-time "Plan 2027 with Kanban Pro" notice.** Free-tier users who
+  already had the plugin installed see it once, a few seconds after
+  Obsidian loads, and never again. It is not shown to Pro users, new
+  installs, or after 2027-02-28. It makes no network calls and has no
+  tracking; whether you have seen it is stored locally in the plugin's
+  `data.json`.
+
 ## [1.0.9] — 2026-06-03
 
 Completes the "+ Add card" fix. 1.0.8 made the new card render; this release
