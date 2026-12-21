@@ -36,10 +36,7 @@ export class CreateOrOpenBoardModal extends Modal {
       'Create a new board, or open an existing kanban-formatted note?',
     );
 
-    const buttonRow = contentEl.createDiv({ cls: 'kp-modal-button-row' });
-    buttonRow.style.display = 'flex';
-    buttonRow.style.gap = '8px';
-    buttonRow.style.marginTop = '12px';
+    const buttonRow = contentEl.createDiv({ cls: 'kp-board-chooser-actions' });
 
     const createBtn = buttonRow.createEl('button', {
       text: 'Create new board',

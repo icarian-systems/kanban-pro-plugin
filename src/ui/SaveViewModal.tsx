@@ -29,14 +29,11 @@ export class SaveViewModal extends Modal {
     titleEl.setText('Save current filter as…');
     contentEl.empty();
 
-    const label = contentEl.createEl('label', {
+    contentEl.addClass('kp-save-view');
+    contentEl.createEl('label', {
       cls: 'kp-modal-label',
       text: 'Name',
     });
-    label.style.display = 'block';
-    label.style.marginBottom = '6px';
-    label.style.fontSize = '12px';
-    label.style.color = 'var(--text-muted)';
 
     const input = contentEl.createEl('input', {
       type: 'text',
@@ -44,16 +41,9 @@ export class SaveViewModal extends Modal {
     });
     input.placeholder = 'My saved view';
     input.value = this.callbacks.initialName ?? '';
-    input.style.width = '100%';
-    input.style.boxSizing = 'border-box';
-    input.style.padding = '6px 8px';
-    input.style.marginBottom = '12px';
     this.inputEl = input;
 
     const buttonRow = contentEl.createDiv({ cls: 'kp-modal-button-row' });
-    buttonRow.style.display = 'flex';
-    buttonRow.style.justifyContent = 'flex-end';
-    buttonRow.style.gap = '8px';
 
     const cancelBtn = buttonRow.createEl('button', { text: 'Cancel' });
     cancelBtn.addEventListener('click', () => this.close());

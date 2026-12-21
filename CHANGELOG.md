@@ -4,6 +4,15 @@ All notable changes to Kanban Pro are documented here. Format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); the project
 adheres to [Semantic Versioning](https://semver.org/).
 
+## [1.0.11] — 2026-12-21
+
+### Changed
+
+- Removed the automatic 2027 promotion and the Pro footer in the first-run walkthrough. The 2027 Personal Plan remains available through the template chooser for Pro users.
+- Moved board chooser, saved view and licence control styling into the bundled stylesheet.
+- Opening an existing Dashboard tab now focuses it using an API available in Obsidian 1.6.0.
+- Updated the manifest links, documented paid features, upgrade prompts and licence requests, and updated the locked nanoid version to 3.3.20.
+
 ## [1.0.10] — 2026-12-20
 
 ### Added

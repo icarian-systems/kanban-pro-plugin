@@ -78,8 +78,6 @@ export interface KanbanPluginSettings {
    * re-opens the modal on demand without resetting it.
    */
   hasSeenOnboarding: boolean;
-  /** One-time "Plan 2027" notice (1.0.10); set BEFORE the modal opens. */
-  hasSeenPlan2027Notice: boolean;
 }
 
 export const DEFAULT_SETTINGS: KanbanPluginSettings = {
@@ -93,7 +91,6 @@ export const DEFAULT_SETTINGS: KanbanPluginSettings = {
   github: { accessToken: null },
   calendar: { icsExportEnabled: false },
   hasSeenOnboarding: false,
-  hasSeenPlan2027Notice: false,
 };
 
 export interface SettingsHost {

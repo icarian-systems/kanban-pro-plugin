@@ -73,8 +73,8 @@ export function renderProPane(
     // composite display string the FSM exposes through tier+state; we treat
     // anything other than free+unlicensed as "has a license to manage".
     const isUnlicensed = gate.tier === 'free' && gate.state === 'unlicensed';
-    licensedOnlyBlock.style.display = isUnlicensed ? 'none' : '';
-    purchaseBlock.style.display = isUnlicensed ? '' : 'none';
+    licensedOnlyBlock.classList.toggle('kp-pro-hidden', isUnlicensed);
+    purchaseBlock.classList.toggle('kp-pro-hidden', !isUnlicensed);
   };
   renderStatus();
   // Subscribe to license FSM; the SettingsTab owns disposer lifecycle and
@@ -100,15 +100,13 @@ export function renderProPane(
   // the existing `.kp-activation-error` token from paywall.css so the styling
   // matches the in-app PaywallCard error.
   const errorRow = document.createElement('div');
-  errorRow.className = 'kp-activation-error';
+  errorRow.className = 'kp-activation-error kp-pro-hidden';
   errorRow.setAttribute('role', 'alert');
-  errorRow.style.display = 'none';
-  const clearError = () => {
-    if (errorRow.style.display !== 'none') {
-      errorRow.style.display = 'none';
-      errorRow.textContent = '';
-    }
+  const setError = (message: string) => {
+    errorRow.textContent = message;
+    errorRow.classList.toggle('kp-pro-hidden', !message);
   };
+  const clearError = () => setError('');
 
   // Purchase affordance — mounted above the activation fields so a Free user
   // sees "buy" before "paste your key". Opens the Lemon Squeezy checkout in
@@ -176,8 +174,7 @@ export function renderProPane(
       btn.setCta?.();
       btn.onClick(async () => {
         if (!emailBuffer || !keyBuffer) {
-          errorRow.textContent = 'Enter both your license email and key.';
-          errorRow.style.display = '';
+          setError('Enter both your license email and key.');
           return;
         }
         try {
@@ -199,11 +196,9 @@ export function renderProPane(
             const gateWithError = gate as ProGate & { lastError?: { message: string; at: number } };
             const message = gateWithError.lastError?.message
               ?? 'Activation failed — check your email and key, or your network connection.';
-            errorRow.textContent = message;
-            errorRow.style.display = '';
+            setError(message);
           } else {
-            errorRow.style.display = 'none';
-            errorRow.textContent = '';
+            clearError();
             // Scrub the legacy raw `email|key` field on success. The FSM
             // already persists the signed token via `persistedLicense`, but
             // `licenseToken` from older data.json files (or from a previous
@@ -221,8 +216,7 @@ export function renderProPane(
           const message = err instanceof Error && err.message
             ? err.message
             : 'Activation failed — check your email and key, or your network connection.';
-          errorRow.textContent = message;
-          errorRow.style.display = '';
+          setError(message);
         }
       });
     });

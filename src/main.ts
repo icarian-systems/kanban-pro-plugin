@@ -32,10 +32,6 @@ import {
   renderPersonalPlan2027Markdown,
 } from '@/ui/boardTemplates';
 import {
-  Plan2027NoticeModal,
-  maybeShowPlan2027Notice,
-} from '@/ui/Plan2027Notice';
-import {
   createTemplateStore,
   type TemplateStore,
 } from '@/core/templates';
@@ -111,8 +107,6 @@ export default class KanbanProPlugin extends Plugin {
     log.info(`loading ${this.manifest.name} ${this.manifest.version}`);
 
     await this.loadSettings();
-    // Captured BEFORE onboarding can flip it: true => existing user updating.
-    const wasExistingUser = this.settings.hasSeenOnboarding;
 
     // Hidden override for the license server base URL — set via the
     // Obsidian dev console or by editing data.json. Must run BEFORE
@@ -553,20 +547,6 @@ export default class KanbanProPlugin extends Plugin {
       queueMicrotask(openOnce);
     }
 
-    // One-time "Plan 2027" notice (existing free users only, once).
-    this.app.workspace.onLayoutReady(() => {
-      const id = window.setTimeout(() => {
-        void maybeShowPlan2027Notice({
-          tier: licenseFSM.getGate().tier,
-          wasExistingUser,
-          settings: this.settings,
-          saveSettings: () => this.saveSettings(),
-          open: () => new Plan2027NoticeModal(this.app).open(),
-        });
-      }, 3000);
-      this.register(() => clearTimeout(id));
-    });
-
     // Compatibility mode → CSS class on every Kanban leaf container. We
     // listen to the General-pane's custom event so the toggle takes effect
     // without a leaf reload.
@@ -854,13 +834,6 @@ export default class KanbanProPlugin extends Plugin {
           new ExistingBoardSuggestModal(this.app, (f) =>
             this.openBoardFile(f),
           ).open();
-        },
-        onOpenProSettings: () => {
-          window.dispatchEvent(
-            new CustomEvent('kanban-pro:open-pro-settings', {
-              detail: { feature: 'Onboarding' },
-            }),
-          );
         },
         onDismiss: async () => {
           this.currentOnboardingModal = null;
@@ -1206,7 +1179,7 @@ export default class KanbanProPlugin extends Plugin {
     const existing = this.app.workspace
       .getLeavesOfType(DASHBOARD_VIEW_TYPE)?.[0];
     if (existing) {
-      this.app.workspace.revealLeaf(existing);
+      this.app.workspace.setActiveLeaf(existing, { focus: true });
       return;
     }
     const leaf = this.app.workspace.getLeaf('tab');

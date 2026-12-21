@@ -25,7 +25,6 @@
  * cost of spinning up a root would dwarf the content.
  */
 import { App, Modal } from 'obsidian';
-import { PRO_FEATURES_LIST } from '@/shared/proCopy';
 
 export type OnboardingVariant = 'fresh' | 'migrator';
 
@@ -39,12 +38,6 @@ export interface OnboardingModalCallbacks {
    * Migrator variant: same — that's the primary CTA there.
    */
   onOpenExisting: () => void;
-  /**
-   * Pro footer "Learn more" link. Dispatches the existing
-   * `kanban-pro:open-pro-settings` event so the Settings → Pro pane
-   * opens via the same channel `PaywallCard` uses.
-   */
-  onOpenProSettings: () => void;
   /**
    * Fired exactly once from `onClose()` for every dismissal path.
    * Implementations should flip `hasSeenOnboarding` and persist.
@@ -67,7 +60,7 @@ export class OnboardingModal extends Modal {
   override onOpen(): void {
     const { contentEl, titleEl, modalEl } = this;
     modalEl.addClass('kp-onboarding-modal');
-    titleEl.setText('Welcome to Kanban Pro');
+    titleEl.setText('Welcome to Kanban for Professionals');
     contentEl.empty();
 
     const body = contentEl.createDiv({ cls: 'kp-onboarding-body' });
@@ -77,8 +70,6 @@ export class OnboardingModal extends Modal {
     } else {
       this.renderFreshBody(body);
     }
-
-    this.renderProFooter(contentEl);
   }
 
   override async onClose(): Promise<void> {
@@ -171,25 +162,5 @@ export class OnboardingModal extends Modal {
     });
 
     setTimeout(() => primary.focus(), 0);
-  }
-
-  private renderProFooter(host: HTMLElement): void {
-    const footer = host.createDiv({ cls: 'kp-onboarding-footer' });
-    footer.createSpan({
-      cls: 'kp-onboarding-footer-text',
-      // Non-contradictory copy: the core board is free; Pro is the optional
-      // add-on. (Old line both promised "Free is fully featured" AND listed
-      // Pro-only unlocks, and the list had drifted from the other surfaces.)
-      text: `The core board is free. Pro adds ${PRO_FEATURES_LIST}.`,
-    });
-    const learnMore = footer.createEl('button', {
-      cls: 'kp-onboarding-footer-link',
-      text: 'Learn more',
-    });
-    learnMore.setAttr('aria-label', 'Open Kanban Pro settings to learn more');
-    learnMore.addEventListener('click', () => {
-      this.cbs.onOpenProSettings();
-      this.close();
-    });
   }
 }

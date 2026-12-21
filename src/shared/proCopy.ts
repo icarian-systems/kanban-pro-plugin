@@ -2,7 +2,7 @@
  * Canonical Pro feature copy.
  *
  * Single source of truth for "what does Pro unlock?" so every surface — the
- * onboarding modal footer, the right-rail "Explore Pro" card, the Pro
+ * right-rail "Explore Pro" card, the Pro
  * settings pane, and any future paywall — reads the SAME list. Previously
  * each surface hand-wrote its own list and they drifted (one said
  * "integrations", another "calendar, and the dashboard", the modal only

@@ -30,6 +30,10 @@ This is an independent project, not affiliated with or endorsed by that plugin o
 
 ## Free vs Pro
 
+The core plugin is free. **Payment is required for Pro**, including the **2027 Personal Plan** board template. You can create blank boards without paying.
+
+**Upgrade prompts** appear inside the plugin: in the board's **Explore Pro** sidebar card, the Dashboard, **Settings → Kanban for Professionals → Pro**, and when you select a locked feature or template. Selecting the planner without a licence opens Pro settings instead of creating a file. There are no promotional pop-ups on startup or update.
+
 | | Free | Pro |
 |---|---|---|
 | Board, Table, List views | ✅ | ✅ |
@@ -40,6 +44,7 @@ This is an independent project, not affiliated with or endorsed by that plugin o
 | Recurring cards | | ✅ |
 | Time tracking (per-card timer) | | ✅ |
 | Calendar (.ics) export | | ✅ |
+| 2027 Personal Plan template | | ✅ |
 
 Your boards are never locked. They are plain markdown and open without a licence.
 
@@ -155,7 +160,7 @@ Open **Settings → Community plugins → Kanban for Professionals** (or the gea
 
 ## Pro
 
-Pro adds five features to the free plugin. It costs **$5.99, paid once**, and that covers all 1.x updates. There is no subscription.
+Pro includes the 2027 Personal Plan template and the features below. It costs **$5.99, paid once**, and that covers all 1.x updates. There is no subscription.
 
 | Feature | What it does |
 |---|---|
@@ -172,7 +177,7 @@ Pro adds five features to the free plugin. It costs **$5.99, paid once**, and th
 1. Buy a licence at the [checkout page](https://icarian-systems.lemonsqueezy.com/checkout/buy/d404fb1f-3961-4a3a-9715-8eb4d784fa5e). <!-- TEMPORARY: Lemon Squeezy stops processing 2027-03-31; replace with the Stripe link at migration -->
 2. In Obsidian, open **Settings → Kanban for Professionals → Pro**, enter the email and key from your purchase, and click **Activate**.
 
-**How licensing works.** Activating needs an internet connection once, to exchange your key for a signed token. After that the token is checked offline on your device. Pro revalidates about once a week and keeps working through offline periods. Network use is limited to activation and revalidation (see [Privacy](#privacy--network-use)).
+**How licensing works.** Activation requires an internet connection. The plugin verifies your saved licence token offline at startup. See [Privacy](#privacy--network-use) for background checks.
 
 By [Icarian Systems](https://icariansystems.com).
 
@@ -180,9 +185,11 @@ By [Icarian Systems](https://icariansystems.com).
 
 ## Privacy & network use
 
-Your boards are stored entirely as **local markdown** in your vault. Nothing is uploaded, and the plugin works offline. The only network requests it makes are for Pro licensing:
+Your boards are **local Markdown**. The plugin does not upload vault contents, notes, cards or file paths. It contacts the licensing Worker at `kanban-pro-license.icariansystems.workers.dev` over HTTPS:
 
-- **Activating / revalidating a license**: exchanging a purchased key for a signed token, plus periodic revalidation / revocation checks. Verifying the token happens offline against bundled public keys; the network is only used to obtain and refresh it.
+- **Activation:** when you activate Pro, the plugin sends your purchase email and licence key in exchange for a signed token.
+- **Revalidation:** if a token is stored, the plugin sends it when you choose Revalidate and every seven days while the plugin stays loaded.
+- **Revocations:** every 24 hours while loaded, **including on the free tier**, the plugin requests changes to the revocation list. It sends only a numeric cursor (`since`) marking the last update, not your email or key.
 
 Calendar (.ics) export writes a file into your vault and contacts no service.
 

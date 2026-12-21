@@ -1,11 +1,10 @@
 {
   "id": "kanban-pro-boards",
   "name": "Kanban for Professionals",
-  "version": "1.0.10",
+  "version": "1.0.11",
   "minAppVersion": "1.6.0",
   "description": "Local-first Kanban / project boards. Reads and writes the same on-disk board format used by the community Kanban plugin. Includes optional paid Pro features.",
   "author": "Icarian Systems",
-  "authorUrl": "https://icariansystems.com",
-  "fundingUrl": "https://icariansystems.com",
+  "authorUrl": "https://github.com/icarian-systems",
   "isDesktopOnly": false
 }

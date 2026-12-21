@@ -366,13 +366,9 @@ button.is-pro-locked:hover {
   pointer-events: none;
 }
 
-/* ============================================================
-   Pro pane — hide Deactivate / Revalidate when there's no license.
-   The wrapper is shown/hidden via inline style by `renderProPane()`;
-   this rule just ensures it has a sensible default layout when
-   visible (matches the spacing between Obsidian's native setting
-   items so it looks like one continuous list).
-   ============================================================ */
-.kanban-pro-licensed-only {
-  display: block;
+/* Pro pane: activation errors and mutually exclusive license controls. */
+.kanban-pro-licensed-only.kp-pro-hidden,
+.kanban-pro-purchase.kp-pro-hidden,
+.kp-activation-error.kp-pro-hidden {
+  display: none;
 }

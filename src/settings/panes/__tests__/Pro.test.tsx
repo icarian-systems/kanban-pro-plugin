@@ -93,7 +93,6 @@ describe('Pro pane — activate-success scrubs legacy licenseToken', () => {
       github: { accessToken: null },
       calendar: { icsExportEnabled: false },
       hasSeenOnboarding: true,
-      hasSeenPlan2027Notice: false,
     };
     const saveSettings = vi.fn(async () => {});
     const host = {
@@ -147,7 +146,6 @@ describe('Pro pane — activate-success scrubs legacy licenseToken', () => {
       github: { accessToken: null },
       calendar: { icsExportEnabled: false },
       hasSeenOnboarding: true,
-      hasSeenPlan2027Notice: false,
     };
     const saveSettings = vi.fn(async () => {});
     const host = {
@@ -162,8 +160,13 @@ describe('Pro pane — activate-success scrubs legacy licenseToken', () => {
     const keyRow = __findSettingByName('License key');
     emailRow!.text!.onChange?.('dev@example.com');
     keyRow!.text!.onChange?.('BAD-KEY');
+    const error = root.querySelector('[role="alert"]')!;
+    expect(error.classList.contains('kp-pro-hidden')).toBe(true);
     const activateBtn = keyRow!.buttons.find((b) => b.text === 'Activate');
     await activateBtn!.onClick!();
+    expect(error.classList.contains('kp-pro-hidden')).toBe(false);
+    keyRow!.text!.onChange?.('');
+    expect(error.classList.contains('kp-pro-hidden')).toBe(true);
 
     // Gate did NOT move to pro — scrub MUST NOT have fired.
     expect(licenseFSM.getGate().tier).toBe('free');
