@@ -6,6 +6,10 @@
    for native look-and-feel, only adding a few Kanban-specific shells.
    ============================================================ */
 
+.setting-item.kp-preferences-row {
+  display: block;
+}
+
 .kp-settings {
   display: flex;
   flex-direction: column;

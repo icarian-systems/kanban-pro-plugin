@@ -14,7 +14,6 @@
  * lane move, but a `done`-toggle is sufficient to reproduce the snapshot
  * churn) settles within a bounded number of render cycles.
  */
-import * as React from 'react';
 import { describe, it, expect, vi, afterEach } from 'vitest';
 import { render, act, cleanup } from '@testing-library/react';
 import { DndContext } from '@dnd-kit/core';

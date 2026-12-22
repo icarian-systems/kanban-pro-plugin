@@ -185,7 +185,9 @@ export const TrackingPanel: React.FC<TrackingPanelProps> = ({ cardId, onClose })
           {store.addManual ? (
             <section className="kp-tracking-panel__section">
               <h3 className="kp-tracking-panel__h">Add manual entry</h3>
-              <form className="kp-tracking-panel__form" onSubmit={submitManual}>
+              <form className="kp-tracking-panel__form" onSubmit={(e) => {
+                submitManual(e).catch((err: unknown) => console.error('Could not save time entry', err));
+              }}>
                 <label>
                   <span>Start</span>
                   <input

@@ -16,20 +16,17 @@
  * to In Progress (not Done — which is one further to the right and was
  * the defect's wrong destination).
  */
-import * as React from 'react';
-import { describe, it, expect, vi, afterEach, beforeEach } from 'vitest';
-import { render, cleanup, act } from '@testing-library/react';
+import { describe, it, expect, vi, afterEach } from 'vitest';
+import { render, cleanup } from '@testing-library/react';
 import {
-  DndContext,
   pointerWithin,
   type CollisionDetection,
   type DroppableContainer,
 } from '@dnd-kit/core';
 import { Component, type App } from 'obsidian';
 import { BoardRoot } from '@/ui/BoardRoot';
-import { createBoardStore, type BoardStore } from '@/core/store';
+import { createBoardStore } from '@/core/store';
 import { parseBoard } from '@/core/parser';
-import type { Board, Card as CardModel, CardId, Lane, LaneId } from '@/core/model';
 
 // Three-lane fixture matching the repro layout — Backlog has 1 plain card,
 // In Progress empty, Done empty. Lane centres roughly: 143 / 445 / 747.
@@ -117,11 +114,11 @@ describe('DnDProvider — lane rects from real Columns', () => {
         key: id,
         data: {
           current: { type: 'lane', laneId: lane.id, index: lane.cards.length },
-        } as unknown as DroppableContainer['data'],
+        },
         disabled: false,
-        node: { current: null } as unknown as DroppableContainer['node'],
-        rect: { current: laneRects.get(id)! } as unknown as DroppableContainer['rect'],
-      } as DroppableContainer);
+        node: { current: null },
+        rect: { current: laneRects.get(id)! },
+      });
     }
     // ALSO add the source card as a sortable droppable — that's how the
     // production tree works (each Card registers via useSortable, which
@@ -134,14 +131,14 @@ describe('DnDProvider — lane rects from real Columns', () => {
       key: cardId,
       data: {
         current: { type: 'card', laneId: backlog.id, index: 0 },
-      } as unknown as DroppableContainer['data'],
+      },
       disabled: false,
-      node: { current: null } as unknown as DroppableContainer['node'],
+      node: { current: null },
       // The card's CURRENT rect (translated) sits OVER In Progress.
       rect: {
         current: rect(603, 280, 200, 60),
-      } as unknown as DroppableContainer['rect'],
-    } as DroppableContainer);
+      },
+    });
 
     const droppableRects = new Map<string, DOMRect>();
     for (const c of containers) droppableRects.set(String(c.id), c.rect.current as DOMRect);
@@ -161,7 +158,7 @@ describe('DnDProvider — lane rects from real Columns', () => {
           },
         },
         data: { current: { laneId: backlog.id, index: 0 } },
-      } as never,
+      },
       collisionRect: rect(603, 280, 200, 60),
       droppableRects,
       droppableContainers: containers,

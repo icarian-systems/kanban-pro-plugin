@@ -8,7 +8,6 @@
  * duplicated-tag, raw-block-id, and raw-date symptoms this test guards
  * against.
  */
-import * as React from 'react';
 import { describe, it, expect, vi, afterEach } from 'vitest';
 import { render, cleanup } from '@testing-library/react';
 import { DndContext } from '@dnd-kit/core';

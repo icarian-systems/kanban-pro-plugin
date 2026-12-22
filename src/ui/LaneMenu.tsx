@@ -46,7 +46,7 @@ export const LaneMenu: React.FC<LaneMenuProps> = ({ laneId, store, onDismiss, on
     const onDocPointerDown = (e: PointerEvent) => {
       const root = rootRef.current;
       if (!root) return;
-      if (e.target instanceof Node && root.contains(e.target)) return;
+      if (e.composedPath().includes(root)) return;
       onDismiss();
     };
     const onDocKeyDown = (e: KeyboardEvent) => {
@@ -56,11 +56,13 @@ export const LaneMenu: React.FC<LaneMenuProps> = ({ laneId, store, onDismiss, on
         onDismiss();
       }
     };
-    document.addEventListener('pointerdown', onDocPointerDown, true);
-    document.addEventListener('keydown', onDocKeyDown, true);
+    const doc = rootRef.current?.ownerDocument;
+    if (!doc) return;
+    doc.addEventListener('pointerdown', onDocPointerDown, true);
+    doc.addEventListener('keydown', onDocKeyDown, true);
     return () => {
-      document.removeEventListener('pointerdown', onDocPointerDown, true);
-      document.removeEventListener('keydown', onDocKeyDown, true);
+      doc.removeEventListener('pointerdown', onDocPointerDown, true);
+      doc.removeEventListener('keydown', onDocKeyDown, true);
     };
   }, [onDismiss]);
 

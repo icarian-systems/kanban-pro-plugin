@@ -104,7 +104,7 @@ export const DnDProvider: React.FC<DnDProviderProps> = ({ store, children, disab
 
   const onDragStart = React.useCallback(
     (e: DragStartEvent) => {
-      const cardId = String(e.active.id) as CardId;
+      const cardId = String(e.active.id);
       setActiveCardId(cardId);
       store.beginGesture?.();
       // Hold the license FSM busy for the duration of the gesture so any
@@ -122,7 +122,7 @@ export const DnDProvider: React.FC<DnDProviderProps> = ({ store, children, disab
 
   const onDragOver = React.useCallback(
     (e: DragOverEvent) => {
-      const cardId = String(e.active.id) as CardId;
+      const cardId = String(e.active.id);
       const overId = e.over?.id;
       if (overId == null) return;
 
@@ -133,7 +133,7 @@ export const DnDProvider: React.FC<DnDProviderProps> = ({ store, children, disab
         | { type?: 'card' | 'lane'; laneId?: LaneId; index?: number }
         | undefined;
 
-      const targetLaneId = (overData?.laneId ?? null) as LaneId | null;
+      const targetLaneId = overData?.laneId ?? null;
       const targetIndex = overData?.index ?? 0;
 
       const last = lastTargetRef.current;

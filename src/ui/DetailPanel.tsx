@@ -66,8 +66,9 @@ export const DetailPanel: React.FC<DetailPanelProps> = ({ cardId, store, onClose
         onCloseRef.current();
       }
     };
-    document.addEventListener('keydown', onKey, true);
-    return () => document.removeEventListener('keydown', onKey, true);
+    const doc = asideRef.current?.ownerDocument;
+    doc?.addEventListener('keydown', onKey, true);
+    return () => doc?.removeEventListener('keydown', onKey, true);
   }, [cardId]);
 
   // Focus the dialog when it opens so keyboard events flow naturally.
@@ -76,10 +77,12 @@ export const DetailPanel: React.FC<DetailPanelProps> = ({ cardId, store, onClose
     // Defer to next frame so the panel's children (CM6 editor host) have a
     // chance to mount without us yanking focus away from anything that was
     // intentionally focused.
-    const id = window.requestAnimationFrame(() => {
+    const win = asideRef.current?.ownerDocument.defaultView;
+    if (!win) return;
+    const id = win.requestAnimationFrame(() => {
       asideRef.current?.focus({ preventScroll: true });
     });
-    return () => window.cancelAnimationFrame(id);
+    return () => win.cancelAnimationFrame(id);
   }, [cardId]);
 
   // Body editor — track the live value locally; commit on close / blur.
@@ -165,7 +168,7 @@ export const DetailPanel: React.FC<DetailPanelProps> = ({ cardId, store, onClose
   // `meta?: Partial<InlineMeta>` (or `meta?: InlineMeta`), we'll drop them.
   type MetaPatch = { meta: typeof card.meta };
   const patchMeta = (patch: MetaPatch) =>
-    store.editCard?.(cardId, patch as unknown as Parameters<typeof store.editCard>[1]);
+    store.editCard?.(cardId, patch);
 
   const onChangeDue = (e: React.ChangeEvent<HTMLInputElement>) => {
     const next = e.target.value || undefined;

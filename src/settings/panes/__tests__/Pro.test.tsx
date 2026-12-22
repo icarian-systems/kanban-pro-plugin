@@ -13,7 +13,7 @@
  * activate-success handler to the same contract.
  */
 import * as ed from '@noble/ed25519';
-import { sha512 } from '@noble/hashes/sha512';
+import { sha512 } from '@noble/hashes/sha2';
 import { describe, it, expect, beforeAll, beforeEach, vi } from 'vitest';
 // The mock at `src/__mocks__/obsidian.ts` is aliased over the real
 // `obsidian` import in `vitest.config.ts`. We import its test helpers
@@ -117,7 +117,8 @@ describe('Pro pane — activate-success scrubs legacy licenseToken', () => {
 
     const activateBtn = keyRow!.buttons.find((b) => b.text === 'Activate');
     expect(activateBtn).toBeTruthy();
-    await activateBtn!.onClick!();
+    void activateBtn!.onClick!();
+    await vi.waitFor(() => expect(saveSettings).toHaveBeenCalled());
 
     // FSM should have moved to Pro · Licensed.
     expect(licenseFSM.getGate().tier).toBe('pro');
@@ -163,8 +164,8 @@ describe('Pro pane — activate-success scrubs legacy licenseToken', () => {
     const error = root.querySelector('[role="alert"]')!;
     expect(error.classList.contains('kp-pro-hidden')).toBe(true);
     const activateBtn = keyRow!.buttons.find((b) => b.text === 'Activate');
-    await activateBtn!.onClick!();
-    expect(error.classList.contains('kp-pro-hidden')).toBe(false);
+    void activateBtn!.onClick!();
+    await vi.waitFor(() => expect(error.classList.contains('kp-pro-hidden')).toBe(false));
     keyRow!.text!.onChange?.('');
     expect(error.classList.contains('kp-pro-hidden')).toBe(true);
 

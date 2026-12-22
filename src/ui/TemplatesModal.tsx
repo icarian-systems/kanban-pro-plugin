@@ -82,7 +82,10 @@ const TemplatesModalView: React.FC<TemplatesModalProps> = ({
 
   React.useEffect(() => {
     // Defer focus to next frame so Obsidian's Modal positioning is done.
-    requestAnimationFrame(() => inputRef.current?.focus());
+    const win = inputRef.current?.ownerDocument.defaultView;
+    if (!win) return;
+    const id = win.requestAnimationFrame(() => inputRef.current?.focus());
+    return () => win.cancelAnimationFrame(id);
   }, []);
 
   const filtered = React.useMemo(() => {
@@ -202,7 +205,7 @@ class KanbanTemplatesModal extends Modal {
     this.contentEl.addClass?.('kp-templates-modal-host');
     this.contentEl.classList.add('kp-templates-modal-host');
 
-    const host = document.createElement('div');
+    const host = this.contentEl.ownerDocument.createElement('div');
     host.className = 'kp-root';
     this.contentEl.appendChild(host);
     this.host = host;

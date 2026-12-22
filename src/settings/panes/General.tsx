@@ -13,7 +13,7 @@ export function renderGeneralPane(
   _register: PaneDisposerRegister,
 ): void {
   void _register;
-  const heading = document.createElement('h3');
+  const heading = root.ownerDocument.createElement('h3');
   heading.textContent = 'General';
   root.appendChild(heading);
 

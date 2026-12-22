@@ -7,7 +7,6 @@
  * meta-only-undefined branch never re-parsed the new text. The store fix
  * (editCard re-merge) closes that hole — this test guards it.
  */
-import * as React from 'react';
 import { describe, it, expect, vi, afterEach } from 'vitest';
 import { render, act, cleanup } from '@testing-library/react';
 

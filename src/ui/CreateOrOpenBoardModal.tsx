@@ -60,7 +60,7 @@ export class CreateOrOpenBoardModal extends Modal {
     });
 
     // Autofocus the primary action so Enter creates immediately.
-    setTimeout(() => createBtn.focus(), 0);
+    createBtn.ownerDocument.defaultView?.setTimeout(() => createBtn.focus(), 0);
   }
 
   override onClose(): void {

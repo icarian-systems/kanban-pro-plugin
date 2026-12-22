@@ -76,7 +76,6 @@ import * as React from 'react';
 import { describe, it, expect, vi, afterEach, beforeEach } from 'vitest';
 import { render, act, cleanup } from '@testing-library/react';
 import {
-  DndContext,
   pointerWithin,
   useDroppable,
   type CollisionDetection,
@@ -93,7 +92,7 @@ import type { Board, Card as CardModel, CardId, Lane, LaneId } from '@/core/mode
 // ────────────────────────────────────────────────────────────────────
 
 const COMPLEX_CARD: CardModel = {
-  id: 'card-complex' as CardId,
+  id: 'card-complex',
   text: '**Migrate** parser to remark\nFull plan in this card.',
   done: false,
   hash: 'h-complex',
@@ -217,11 +216,11 @@ function makeDroppable(
   return {
     id,
     key: id,
-    data: { current: { type: 'lane', laneId: id } } as unknown as DroppableContainer['data'],
+    data: { current: { type: 'lane', laneId: id } },
     disabled: false,
-    node: { current: null } as unknown as DroppableContainer['node'],
-    rect: { current: bounds } as unknown as DroppableContainer['rect'],
-  } as DroppableContainer;
+    node: { current: null },
+    rect: { current: bounds },
+  };
 }
 
 /** The production collision-detection callback, copied verbatim so we can
@@ -286,8 +285,8 @@ describe('DnDProvider — collision detection (complex cards)', () => {
 
     it('resolves to Doing when pointer is inside Doing, even when ghost has drifted into Done', () => {
       const collisions = productionCollisionDetection({
-        active: active as never,
-        collisionRect: active.rect.current.translated!,
+        active,
+        collisionRect: active.rect.current.translated,
         droppableRects,
         droppableContainers,
         pointerCoordinates: { x: 450, y: 300 }, // squarely inside Doing
@@ -307,8 +306,8 @@ describe('DnDProvider — collision detection (complex cards)', () => {
       // mid-drag was Done. Now we return nothing, and the drag
       // resolves on the next pointer-move that lands inside a rect.
       const collisions = productionCollisionDetection({
-        active: active as never,
-        collisionRect: active.rect.current.translated!,
+        active,
+        collisionRect: active.rect.current.translated,
         droppableRects,
         droppableContainers,
         pointerCoordinates: { x: 1500, y: 1500 }, // off-board
@@ -330,8 +329,8 @@ describe('DnDProvider — collision detection (complex cards)', () => {
       const doneEmpty = makeDroppable('lane-done', emptyDoneRect);
 
       const collisions = productionCollisionDetection({
-        active: active as never,
-        collisionRect: active.rect.current.translated!,
+        active,
+        collisionRect: active.rect.current.translated,
         droppableRects: droppableRectsEmpty,
         droppableContainers: [inbox, doing, doneEmpty],
         pointerCoordinates: { x: 750, y: 24 },
@@ -357,8 +356,8 @@ describe('DnDProvider — collision detection (complex cards)', () => {
       const pointer = { x: 1500, y: 1500 }; // unambiguously outside
 
       const newPolicy = productionCollisionDetection({
-        active: active as never,
-        collisionRect: active.rect.current.translated!,
+        active,
+        collisionRect: active.rect.current.translated,
         droppableRects,
         droppableContainers,
         pointerCoordinates: pointer,
@@ -387,7 +386,7 @@ describe('DnDProvider — collision detection (complex cards)', () => {
         if (id === 'lane-done') return rect(600, 0, 300, 600) as unknown as DOMRect;
         if (id === 'card-complex') return rect(20, 20, 260, 96) as unknown as DOMRect;
         return rect(0, 0, 0, 0) as unknown as DOMRect;
-      }) as unknown as () => DOMRect;
+      });
     });
 
     // Lane component using `useDroppable` so the DndProvider's

@@ -74,7 +74,7 @@ export class SaveViewModal extends Modal {
       }
     });
 
-    setTimeout(() => input.focus(), 0);
+    input.ownerDocument.defaultView?.setTimeout(() => input.focus(), 0);
   }
 
   override onClose(): void {

@@ -242,10 +242,13 @@ export const Column: React.FC<ColumnProps> = ({
     if (editingTitle && titleInputRef.current) {
       const el = titleInputRef.current;
       // requestAnimationFrame so the input is laid out before we focus.
-      requestAnimationFrame(() => {
+      const win = el.ownerDocument.defaultView;
+      if (!win) return;
+      const id = win.requestAnimationFrame(() => {
         el.focus();
         el.select();
       });
+      return () => win.cancelAnimationFrame(id);
     }
   }, [editingTitle]);
 
@@ -314,14 +317,15 @@ export const Column: React.FC<ColumnProps> = ({
     };
     const onWindowKey = (e: KeyboardEvent) => {
       if (e.key !== 'Escape' && e.key !== 'Enter') return;
-      if (document.activeElement !== el) return;
+      if (el.ownerDocument.activeElement !== el) return;
       onKey(e);
     };
     el.addEventListener('keydown', onKey, { capture: true });
-    window.addEventListener('keydown', onWindowKey, { capture: true });
+    const win = el.ownerDocument.defaultView;
+    win?.addEventListener('keydown', onWindowKey, { capture: true });
     return () => {
       el.removeEventListener('keydown', onKey, { capture: true });
-      window.removeEventListener('keydown', onWindowKey, { capture: true });
+      win?.removeEventListener('keydown', onWindowKey, { capture: true });
     };
   }, [editingTitle, commitTitle]);
 
@@ -399,7 +403,7 @@ export const Column: React.FC<ColumnProps> = ({
                 e.preventDefault();
                 e.stopPropagation();
                 titleCancelledRef.current = false;
-                commitTitle((e.currentTarget as HTMLInputElement).value);
+                commitTitle(e.currentTarget.value);
               } else if (e.key === 'Escape') {
                 e.preventDefault();
                 // Escape on the lane-rename
@@ -416,7 +420,7 @@ export const Column: React.FC<ColumnProps> = ({
                 // Route through commitTitle so the placeholder-deletion
                 // path runs deterministically even when the host doesn't
                 // synthesise a blur on input unmount (jsdom in tests).
-                commitTitle((e.currentTarget as HTMLInputElement).value);
+                commitTitle(e.currentTarget.value);
               }
             }}
             onBlur={(e) => commitTitle(e.currentTarget.value)}

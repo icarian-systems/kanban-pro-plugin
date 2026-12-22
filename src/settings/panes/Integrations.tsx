@@ -19,7 +19,7 @@ import type { SettingsHost, PaneDisposerRegister } from '../SettingsTab';
 function addProBadge(setting: { nameEl?: HTMLElement; settingEl?: HTMLElement }): void {
   const target = setting.nameEl ?? setting.settingEl;
   if (!target) return;
-  const badge = document.createElement('span');
+  const badge = target.ownerDocument.createElement('span');
   badge.className = 'kp-pro-chip';
   badge.setAttribute('aria-label', 'Pro feature');
   badge.textContent = 'Pro';
@@ -31,7 +31,7 @@ export function renderIntegrationsPane(
   host: SettingsHost,
   register: PaneDisposerRegister,
 ): void {
-  const heading = document.createElement('h3');
+  const heading = root.ownerDocument.createElement('h3');
   heading.textContent = 'Integrations';
   root.appendChild(heading);
 
@@ -56,7 +56,7 @@ export function renderIntegrationsPane(
         buttonEl?: HTMLButtonElement;
       };
       btn.setButtonText('Export .ics');
-      btn.onClick(async () => {
+      const exportCalendar = async () => {
         if (!isPro()) return; // belt + braces — the button is disabled for free
         const plugin = host.plugin as unknown as {
           exportActiveBoardICS?: () => Promise<void> | void;
@@ -66,6 +66,9 @@ export function renderIntegrationsPane(
         } else {
           new Notice('Calendar export is unavailable — please reload the plugin.');
         }
+      };
+      btn.onClick(() => {
+        exportCalendar().catch(() => { new Notice('Calendar export failed.'); });
       });
       calendarButtonEl = btn.buttonEl ?? null;
     }) as unknown as { nameEl?: HTMLElement; settingEl?: HTMLElement };

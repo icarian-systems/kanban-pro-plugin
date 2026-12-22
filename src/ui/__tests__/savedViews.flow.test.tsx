@@ -18,7 +18,6 @@
  * filter (matching what the rail chip would dispatch) and assert only
  * cards with `meta.date` in the next 7 days are visible.
  */
-import * as React from 'react';
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { render, fireEvent, cleanup, act, waitFor } from '@testing-library/react';
 

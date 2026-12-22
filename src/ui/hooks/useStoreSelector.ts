@@ -72,8 +72,8 @@ function shallowStructuralEqual(a: unknown, b: unknown): boolean {
     }
     return true;
   }
-  const ka = Object.keys(a as object);
-  const kb = Object.keys(b as object);
+  const ka = Object.keys(a);
+  const kb = Object.keys(b);
   if (ka.length !== kb.length) return false;
   for (const k of ka) {
     if (!Object.is(

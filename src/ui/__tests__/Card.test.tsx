@@ -7,7 +7,6 @@
  *  - blur fires the store's editCard with the updated text
  *  - 350ms long-press fires the `onOpenDetail` callback
  */
-import * as React from 'react';
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { render, fireEvent, act, cleanup } from '@testing-library/react';
 import { DndContext } from '@dnd-kit/core';
@@ -33,7 +32,7 @@ function makeStore(card: CardModel): { store: BoardStore; editCard: ReturnType<t
   let current = card;
   const editCard = vi.fn((id: CardId, patch: Partial<CardModel>) => {
     if (id !== current.id) return;
-    current = { ...current, ...patch } as CardModel;
+    current = { ...current, ...patch };
     listeners.forEach((l) => l());
   });
 

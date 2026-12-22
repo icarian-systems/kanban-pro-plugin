@@ -29,7 +29,10 @@ export const SearchOverlay: React.FC<SearchOverlayProps> = ({
     if (!el) return;
     // Autofocus the input when the overlay mounts so typing lands directly
     // in the search field (Cmd+F-style behaviour).
-    requestAnimationFrame(() => el.focus());
+    const win = el.ownerDocument.defaultView;
+    if (!win) return;
+    const id = win.requestAnimationFrame(() => el.focus());
+    return () => win.cancelAnimationFrame(id);
   }, []);
 
   return (

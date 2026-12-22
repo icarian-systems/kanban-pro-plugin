@@ -30,12 +30,13 @@ export function renderProPane(
   host: SettingsHost,
   register: PaneDisposerRegister,
 ): void {
-  const heading = document.createElement('h3');
+  const doc = root.ownerDocument;
+  const heading = doc.createElement('h3');
   heading.textContent = 'Pro';
   root.appendChild(heading);
 
   // Status badge — reads from the licenseFSM. Re-renders on subscribe.
-  const statusRow = document.createElement('div');
+  const statusRow = doc.createElement('div');
   statusRow.className = 'kanban-pro-license-status';
   root.appendChild(statusRow);
 
@@ -44,7 +45,7 @@ export function renderProPane(
   // the activation affordance (token field + Activate). The block is
   // re-shown/-hidden in `renderStatus()` as the FSM transitions in/out of
   // unlicensed without rebuilding the pane.
-  const licensedOnlyBlock = document.createElement('div');
+  const licensedOnlyBlock = doc.createElement('div');
   licensedOnlyBlock.className = 'kanban-pro-licensed-only';
   // Appended after the token field below; created here so renderStatus can
   // reference it from the closure on the very first call.
@@ -54,16 +55,16 @@ export function renderProPane(
   // is noise, so renderStatus() hides it on the same transition that reveals
   // the Deactivate/Revalidate block. Created here so renderStatus can toggle
   // it from the closure before it's populated below.
-  const purchaseBlock = document.createElement('div');
+  const purchaseBlock = doc.createElement('div');
   purchaseBlock.className = 'kanban-pro-purchase';
 
   const renderStatus = () => {
     const gate = licenseFSM.getGate();
     statusRow.empty?.();
     while (statusRow.firstChild) statusRow.removeChild(statusRow.firstChild);
-    const label = document.createElement('strong');
+    const label = doc.createElement('strong');
     label.textContent = 'License status: ';
-    const badge = document.createElement('span');
+    const badge = doc.createElement('span');
     badge.className = `kanban-pro-license-badge is-${gate.state}`;
     badge.textContent = `${gate.tier === 'pro' ? 'Pro' : 'Free'} · ${gate.state}`;
     statusRow.appendChild(label);
@@ -99,7 +100,7 @@ export function renderProPane(
   // most recent activation attempt did not produce a Pro license. We reuse
   // the existing `.kp-activation-error` token from paywall.css so the styling
   // matches the in-app PaywallCard error.
-  const errorRow = document.createElement('div');
+  const errorRow = doc.createElement('div');
   errorRow.className = 'kp-activation-error kp-pro-hidden';
   errorRow.setAttribute('role', 'alert');
   const setError = (message: string) => {
@@ -172,7 +173,7 @@ export function renderProPane(
       };
       btn.setButtonText('Activate');
       btn.setCta?.();
-      btn.onClick(async () => {
+      const activate = async () => {
         if (!emailBuffer || !keyBuffer) {
           setError('Enter both your license email and key.');
           return;
@@ -218,7 +219,8 @@ export function renderProPane(
             : 'Activation failed — check your email and key, or your network connection.';
           setError(message);
         }
-      });
+      };
+      btn.onClick(() => { void activate(); });
     });
   // Mount the error row directly after the token Setting so it sits between
   // the input row and the licensed-only block.
@@ -248,12 +250,8 @@ export function renderProPane(
         onClick: (cb: () => void) => unknown;
       };
       btn.setButtonText('Revalidate');
-      btn.onClick(async () => {
-        try {
-          await licenseFSM.revalidate();
-        } catch (err) {
-          log.error('license revalidation failed', err);
-        }
+      btn.onClick(() => {
+        licenseFSM.revalidate().catch((err: unknown) => log.error('license revalidation failed', err));
       });
     });
 
@@ -268,7 +266,7 @@ export function renderProPane(
       };
       btn.setButtonText('Deactivate');
       btn.setWarning?.();
-      btn.onClick(async () => {
+      const deactivate = async () => {
         try {
           // FSM commits `persistedLicense = null` through the attached
           // persistence channel. Clear the legacy raw-input field too so
@@ -281,7 +279,8 @@ export function renderProPane(
         } catch (err) {
           log.error('license deactivation failed', err);
         }
-      });
+      };
+      btn.onClick(() => { void deactivate(); });
     });
 
   // Apply the current gate-driven visibility now that the block has been

@@ -40,24 +40,22 @@ export function useLongPress({
   onCancel,
   suppressClick = true,
 }: UseLongPressOptions): LongPressHandlers {
-  const timerRef = React.useRef<ReturnType<typeof setTimeout> | null>(null);
+  const cancelTimer = React.useRef<(() => void) | null>(null);
   const startPosRef = React.useRef<{ x: number; y: number } | null>(null);
   const firedRef = React.useRef(false);
   const lastEventRef = React.useRef<PointerEvent | null>(null);
 
   const clear = React.useCallback(
     (cancelled: boolean) => {
-      if (timerRef.current) {
-        clearTimeout(timerRef.current);
-        timerRef.current = null;
-      }
+      cancelTimer.current?.();
+      cancelTimer.current = null;
       startPosRef.current = null;
       lastEventRef.current = null;
       if (cancelled && !firedRef.current) {
         onCancel?.();
       }
       // Reset firedRef on a microtask so click suppression below can read it.
-      Promise.resolve().then(() => {
+      queueMicrotask(() => {
         firedRef.current = false;
       });
     },
@@ -85,12 +83,14 @@ export function useLongPress({
         firedRef.current = false;
         startPosRef.current = { x: e.clientX, y: e.clientY };
         lastEventRef.current = e.nativeEvent;
-        if (timerRef.current) clearTimeout(timerRef.current);
-        timerRef.current = setTimeout(() => {
+        cancelTimer.current?.();
+        const win = e.currentTarget.ownerDocument.defaultView ?? window;
+        const id = win.setTimeout(() => {
           firedRef.current = true;
-          timerRef.current = null;
+          cancelTimer.current = null;
           if (lastEventRef.current) onLongPress(lastEventRef.current);
         }, delay);
+        cancelTimer.current = () => win.clearTimeout(id);
       },
       onPointerMove: (e: React.PointerEvent) => {
         const start = startPosRef.current;
@@ -122,7 +122,7 @@ export function useLongPress({
   // Cleanup on unmount.
   React.useEffect(() => {
     return () => {
-      if (timerRef.current) clearTimeout(timerRef.current);
+      cancelTimer.current?.();
     };
   }, []);
 

@@ -3,7 +3,6 @@
  * placeholder cards should disappear when the user clicks away without
  * typing) and the existing Escape semantics.
  */
-import * as React from 'react';
 import { describe, it, expect, vi, afterEach } from 'vitest';
 import { render, fireEvent, act, cleanup } from '@testing-library/react';
 import { InlineEditor } from '@/ui/InlineEditor';

@@ -83,11 +83,14 @@ export const SubnavPopover: React.FC<SubnavPopoverProps> = ({
         onClose();
       }
     };
-    document.addEventListener('mousedown', onPointerDown, true);
-    window.addEventListener('keydown', onKey);
+    const doc = panelRef.current?.ownerDocument;
+    if (!doc) return;
+    const win = doc.defaultView;
+    doc.addEventListener('mousedown', onPointerDown, true);
+    win?.addEventListener('keydown', onKey);
     return () => {
-      document.removeEventListener('mousedown', onPointerDown, true);
-      window.removeEventListener('keydown', onKey);
+      doc.removeEventListener('mousedown', onPointerDown, true);
+      win?.removeEventListener('keydown', onKey);
     };
   }, [open, onClose, ignoreRef]);
 

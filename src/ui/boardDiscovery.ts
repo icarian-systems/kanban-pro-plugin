@@ -16,9 +16,7 @@ import type { App, TFile } from 'obsidian';
 export function listExistingBoards(app: App): TFile[] {
   const out: TFile[] = [];
   for (const file of app.vault.getMarkdownFiles()) {
-    const fm = app.metadataCache.getFileCache(file)?.frontmatter as
-      | Record<string, unknown>
-      | undefined;
+    const fm = app.metadataCache.getFileCache(file)?.frontmatter;
     if (fm && fm['kanban-plugin'] === 'board') out.push(file);
   }
   return out;

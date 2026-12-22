@@ -151,8 +151,36 @@ export class KanbanSettingsTab extends PluginSettingTab {
     this.switchActive?.(idx);
   }
 
+  // Let newer hosts index the pane strip without mounting subscriptions.
+  // Older hosts still call display() directly.
+  getSettingDefinitions() {
+    return [{
+      name: 'Board preferences',
+      aliases: ['Default view', 'Compatibility mode', 'Archive cards', 'Lane width', 'Pro license', 'Calendar export'],
+      render: ({ settingEl }: { settingEl: HTMLElement }) => {
+        const root = settingEl.ownerDocument.createElement('div');
+        settingEl.classList.add('kp-preferences-row');
+        settingEl.appendChild(root);
+        this.renderPanes(root);
+        const current = this.switchActive;
+        return () => {
+          if (this.switchActive === current) {
+            this.flushPaneDisposers();
+            this.switchActive = null;
+          }
+          root.remove();
+          settingEl.classList.remove('kp-preferences-row');
+        };
+      },
+    }];
+  }
+
   display(): void {
-    const { containerEl } = this;
+    this.renderPanes(this.containerEl);
+  }
+
+  private renderPanes(containerEl: HTMLElement): void {
+    const doc = containerEl.ownerDocument;
     containerEl.empty?.();
     while (containerEl.firstChild) containerEl.removeChild(containerEl.firstChild);
     // A fresh `display()` is a fresh DOM; any disposers from a previous
@@ -168,9 +196,9 @@ export class KanbanSettingsTab extends PluginSettingTab {
     ];
 
     // Simple tab strip — no heavy UI; Obsidian's settings panel is plain DOM.
-    const strip = document.createElement('div');
+    const strip = doc.createElement('div');
     strip.className = 'kanban-pro-settings-tabs';
-    const body = document.createElement('div');
+    const body = doc.createElement('div');
     body.className = 'kanban-pro-settings-body';
     containerEl.appendChild(strip);
     containerEl.appendChild(body);
@@ -215,11 +243,11 @@ export class KanbanSettingsTab extends PluginSettingTab {
         // knows the pane is broken (not the whole app).
         body.empty?.();
         while (body.firstChild) body.removeChild(body.firstChild);
-        const errBlock = document.createElement('div');
+        const errBlock = doc.createElement('div');
         errBlock.className = 'kanban-pro-settings-error';
-        const errHeading = document.createElement('strong');
+        const errHeading = doc.createElement('strong');
         errHeading.textContent = `Couldn't render the ${tab.label} pane.`;
-        const errBody = document.createElement('div');
+        const errBody = doc.createElement('div');
         errBody.textContent =
           err instanceof Error ? err.message : 'See the developer console for details.';
         errBlock.appendChild(errHeading);
@@ -233,12 +261,13 @@ export class KanbanSettingsTab extends PluginSettingTab {
     };
 
     tabs.forEach((tab, i) => {
-      const btn = document.createElement('button');
+      const btn = doc.createElement('button');
       btn.type = 'button';
       btn.className = 'kanban-pro-settings-tab';
       btn.textContent = tab.label;
       btn.addEventListener('click', () => {
         active = i;
+        this.initialPaneIndex = i;
         renderActive();
       });
       strip.appendChild(btn);

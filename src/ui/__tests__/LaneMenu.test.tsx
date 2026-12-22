@@ -9,7 +9,6 @@
  *   - Delete falls back to a Notice when store.deleteLane isn't wired
  *   - Outside click and Escape dismiss the popover
  */
-import * as React from 'react';
 import { describe, it, expect, vi, afterEach } from 'vitest';
 import { render, fireEvent, cleanup } from '@testing-library/react';
 import { LaneMenu } from '@/ui/LaneMenu';
@@ -22,7 +21,7 @@ function makeStore(opts: {
   const laneIds = opts.laneIds ?? ['lane-a', 'lane-b', 'lane-c'];
   const moveLane = vi.fn();
   const base: Partial<BoardStore> = {
-    selectLaneIds: () => laneIds as never,
+    selectLaneIds: () => laneIds,
     moveLane: moveLane as never,
     subscribe: () => () => {},
   };

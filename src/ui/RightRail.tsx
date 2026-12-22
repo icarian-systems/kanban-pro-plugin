@@ -17,7 +17,7 @@
  * Linked Notes which derives off the source path + metadataCache.
  */
 import * as React from 'react';
-import type { App, TFile } from 'obsidian';
+import { type App, TFile } from 'obsidian';
 import { useProGate } from '@/pro/license/state';
 import { PaywallCard } from '@/ui/PaywallCard';
 import { useTrackingStore } from '@/ui/CardTrackingChip';
@@ -302,14 +302,14 @@ const LinkedNotesSection: React.FC<{ app?: App; sourcePath?: string }> = ({ app,
   const links = React.useMemo(() => {
     if (!app || !sourcePath) return [] as string[];
     const file = app.vault.getAbstractFileByPath(sourcePath);
-    if (!file) return [];
+    if (!(file instanceof TFile)) return [];
     const md = app.metadataCache as unknown as {
       getBacklinksForFile?: (f: TFile) => { data: Record<string, unknown> };
       resolvedLinks?: Record<string, Record<string, number>>;
     };
     // Newer Obsidian — direct API.
     if (typeof md.getBacklinksForFile === 'function') {
-      const res = md.getBacklinksForFile(file as TFile);
+      const res = md.getBacklinksForFile(file);
       const data = res?.data ?? {};
       return Object.keys(data);
     }

@@ -14,7 +14,6 @@
  *
  * These tests mount the REAL BoardRoot so `HiddenCardsStyle` is in the loop.
  */
-import * as React from 'react';
 import { describe, it, expect, vi, afterEach } from 'vitest';
 import { render, act, fireEvent, cleanup } from '@testing-library/react';
 import { Component, type App } from 'obsidian';
@@ -83,7 +82,7 @@ describe('BoardRoot — "+ Add card" creates a VISIBLE card', () => {
     // Create an empty placeholder the way "+ Add card" does.
     let newId = '';
     act(() => {
-      newId = store.addCard!(laneId);
+      newId = store.addCard(laneId);
     });
 
     // The new (empty) card must NOT be in the hidden set...

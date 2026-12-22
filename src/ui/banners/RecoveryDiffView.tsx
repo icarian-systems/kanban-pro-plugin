@@ -38,7 +38,7 @@ function lineDiff(a: string, b: string): DiffOp[] {
   const n = B.length;
 
   // dp[i][j] = LCS length of A[0..i) vs B[0..j)
-  const dp: number[][] = Array.from({ length: m + 1 }, () => new Array(n + 1).fill(0));
+  const dp: number[][] = Array.from({ length: m + 1 }, () => new Array<number>(n + 1).fill(0));
   for (let i = 1; i <= m; i++) {
     for (let j = 1; j <= n; j++) {
       if (A[i - 1] === B[j - 1]) dp[i][j] = dp[i - 1][j - 1] + 1;

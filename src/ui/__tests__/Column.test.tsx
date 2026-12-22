@@ -67,11 +67,11 @@ function makeStore(): {
   return { store, editLane };
 }
 
-function Harness({ store }: { store: BoardStore }): JSX.Element {
+function Harness({ store }: { store: BoardStore }): React.JSX.Element {
   return (
     <DndContext>
       <Column
-        laneId={'lane-a' as LaneId}
+        laneId={'lane-a'}
         store={store}
         onOpenDetail={() => {}}
       />

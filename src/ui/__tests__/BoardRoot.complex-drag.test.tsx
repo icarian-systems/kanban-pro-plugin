@@ -20,7 +20,6 @@
  *   4. Assert no "Maximum update depth" warning fires and the post-mutation
  *      render count stays bounded.
  */
-import * as React from 'react';
 import { describe, it, expect, vi, afterEach } from 'vitest';
 import { render, act, cleanup } from '@testing-library/react';
 import { Component, type App } from 'obsidian';

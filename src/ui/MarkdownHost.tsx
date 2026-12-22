@@ -139,7 +139,7 @@ export interface MarkdownInlineViewProps extends MarkdownReadViewProps {
    * `<h3>`). Multi-paragraph markdown is collapsed to its first paragraph's
    * inline content — block-level emphasis is not expected for inline use.
    */
-  as?: keyof JSX.IntrinsicElements;
+  as?: keyof React.JSX.IntrinsicElements;
 }
 
 /**
@@ -181,7 +181,7 @@ export const MarkdownInlineView: React.FC<MarkdownInlineViewProps> = ({
     // Render into a detached scratch element so we can extract the inline
     // children of the first paragraph WITHOUT briefly mounting block-level
     // <p> margins inside the title's <h3>.
-    const scratch = document.createElement('div');
+    const scratch = el.ownerDocument.createElement('div');
     const child = new Component();
     host.component.addChild(child);
 

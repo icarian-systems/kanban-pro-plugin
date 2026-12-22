@@ -72,12 +72,16 @@ export class OnboardingModal extends Modal {
     }
   }
 
-  override async onClose(): Promise<void> {
+  override onClose(): void {
     this.contentEl.empty();
     // Guard against re-entrant dismissals (Obsidian's lifecycle is
     // single-fire, but defensive code is cheap).
     if (this.dismissed) return;
     this.dismissed = true;
+    this.persistDismissal().catch((err: unknown) => console.error('Could not save onboarding dismissal', err));
+  }
+
+  private async persistDismissal(): Promise<void> {
     await this.cbs.onDismiss();
   }
 
@@ -124,7 +128,7 @@ export class OnboardingModal extends Modal {
     });
 
     // Autofocus the primary CTA so Enter creates immediately.
-    setTimeout(() => primary.focus(), 0);
+    primary.ownerDocument.defaultView?.setTimeout(() => primary.focus(), 0);
   }
 
   private renderMigratorBody(host: HTMLElement): void {
@@ -161,6 +165,6 @@ export class OnboardingModal extends Modal {
       void this.cbs.onCreateBlank();
     });
 
-    setTimeout(() => primary.focus(), 0);
+    primary.ownerDocument.defaultView?.setTimeout(() => primary.focus(), 0);
   }
 }

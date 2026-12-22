@@ -47,14 +47,14 @@ describe('BoardTemplateModal', () => {
   it('lists a free Blank row and a Pro-badged plan row', () => {
     const { rows } = setup(false);
     expect(rows.length).toBe(2);
-    expect(rows[0]!.textContent).toContain('Blank board');
-    expect(rows[1]!.textContent).toContain(PERSONAL_PLAN_2027_BASENAME);
-    expect(rows[1]!.querySelector('.kp-pro-badge')?.textContent).toBe('Pro');
+    expect(rows[0].textContent).toContain('Blank board');
+    expect(rows[1].textContent).toContain(PERSONAL_PLAN_2027_BASENAME);
+    expect(rows[1].querySelector('.kp-pro-badge')?.textContent).toBe('Pro');
   });
 
   it('blank row calls onBlank', () => {
     const { rows, cb } = setup(false);
-    rows[0]!.click();
+    rows[0].click();
     expect(cb.onBlank).toHaveBeenCalledTimes(1);
   });
 
@@ -63,17 +63,17 @@ describe('BoardTemplateModal', () => {
     const events: CustomEvent[] = [];
     const h = (e: Event) => events.push(e as CustomEvent);
     window.addEventListener('kanban-pro:open-pro-settings', h);
-    rows[1]!.click();
+    rows[1].click();
     window.removeEventListener('kanban-pro:open-pro-settings', h);
     expect(cb.onPersonalPlan2027).not.toHaveBeenCalled();
     expect(events.length).toBe(1);
-    expect(events[0]!.detail).toEqual({ feature: 'Board templates' });
+    expect(events[0].detail).toEqual({ feature: 'Board templates' });
     expect(close).toHaveBeenCalled();
   });
 
   it('pro click creates the plan board', () => {
     const { rows, cb } = setup(true);
-    rows[1]!.click();
+    rows[1].click();
     expect(cb.onPersonalPlan2027).toHaveBeenCalledTimes(1);
   });
 });
