@@ -16,6 +16,7 @@
     "validate": "node scripts/validate.mjs",
     "validate:fixtures": "node scripts/validate.mjs src/core/parser/__tests__/fixtures/all-inline-meta.md src/core/parser/__tests__/fixtures/archive.md src/core/parser/__tests__/fixtures/basic.md src/core/parser/__tests__/fixtures/complete-lane.md src/core/parser/__tests__/fixtures/settings-block-current.md src/core/parser/__tests__/fixtures/settings-block.md src/core/parser/__tests__/fixtures/subtasks.md src/core/parser/__tests__/fixtures/recurrence-rrule.md",
     "lint": "eslint \"src/**/*.{ts,tsx}\"",
+    "lint:obsidian": "eslint -c eslint.obsidian.mjs --max-warnings 0 \"src/**/*.{ts,tsx}\" package.json manifest.json LICENSE",
     "typecheck": "tsc -noEmit -skipLibCheck"
   },
   "keywords": ["obsidian", "kanban", "plugin", "pm"],
@@ -62,6 +63,7 @@
     "@typescript-eslint/parser": "^8.6.0",
     "esbuild": "^0.24.0",
     "eslint": "^9.10.0",
+    "eslint-plugin-obsidianmd": "0.6.0",
     "fast-check": "^3.22.0",
     "jsdom": "^25.0.0",
     "obsidian": "^1.7.2",

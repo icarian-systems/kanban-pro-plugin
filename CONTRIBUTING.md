@@ -1,5 +1,11 @@
 # Contributing / development
 
+## Release checklist
+
+- From the repository root run `npm ci`, `npm run typecheck`, `npm run lint`, and `npm run lint:obsidian` (official recommended rules, including package, manifest and licence). Resolve errors and warnings before tagging.
+- Run `npm test`, `npm run validate:fixtures`, `node scripts/checkProductionKeys.mjs --strict`, `npm run build`, `node scripts/bundleSize.mjs`, and `npm run bench`.
+- Verify version metadata, manifest links and the built plugin in a sandbox vault. After publication, verify the directory version and scan separately; a local lint pass is not a directory review.
+
 These steps put the plugin into a real Obsidian vault so you can run it as you'd
 run any community plugin — but rebuild it from source as you change the code.
 For user-facing documentation, see [README.md](README.md).
