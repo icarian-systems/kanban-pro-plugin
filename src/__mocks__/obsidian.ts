@@ -4,6 +4,10 @@
  * deliberately, not by reflex.
  */
 
+import { installObsidianDom } from '@/ui/__tests__/obsidianDom';
+
+if (typeof HTMLElement !== 'undefined') installObsidianDom();
+
 export class TFile {
   path: string = '';
   name: string = '';
@@ -84,6 +88,7 @@ export class Workspace {
 }
 
 export class Vault {
+  configDir = 'test-config';
   read(_f: TFile): Promise<string> { return Promise.resolve(''); }
   modify(_f: TFile, _data: string): Promise<void> { return Promise.resolve(); }
   cachedRead(_f: TFile): Promise<string> { return Promise.resolve(''); }

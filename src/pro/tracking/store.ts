@@ -35,10 +35,9 @@ interface InternalOpts {
 }
 
 export function createTrackingStore(
-  plugin: import('obsidian').Plugin | DataHost,
+  host: DataHost,
   opts: InternalOpts = {},
 ): TrackingStore {
-  const host = plugin as unknown as DataHost;
   const now = opts.now ?? (() => Date.now());
   const newId =
     opts.newId ??
@@ -55,7 +54,7 @@ export function createTrackingStore(
       loadPromise = (async () => {
         try {
           const raw = (await host.loadData()) ?? {};
-          const tracked = (raw as Record<string, unknown>)[TRACKING_STORAGE_KEY];
+          const tracked = raw[TRACKING_STORAGE_KEY];
           if (tracked && typeof tracked === 'object') {
             const arr = (tracked as { entries?: unknown }).entries;
             if (Array.isArray(arr)) {
@@ -74,7 +73,7 @@ export function createTrackingStore(
 
   async function persist(): Promise<void> {
     try {
-      const raw = ((await host.loadData()) ?? {}) as Record<string, unknown>;
+      const raw = (await host.loadData()) ?? {};
       raw[TRACKING_STORAGE_KEY] = state;
       await host.saveData(raw);
     } catch (e) {

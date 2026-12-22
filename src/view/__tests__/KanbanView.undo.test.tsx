@@ -21,7 +21,6 @@
  * tree is live — that's the only way to test the rendered output, not just
  * the store state.
  */
-import * as React from 'react';
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { act } from '@testing-library/react';
 import { App, TFile, Vault, MetadataCache, Workspace, WorkspaceLeaf } from 'obsidian';
@@ -29,8 +28,8 @@ import { KanbanView } from '@/view/KanbanView';
 
 function makeApp(initialText: string): App {
   const vault = new Vault();
-  vault.read = vi.fn(async (_f: TFile) => initialText) as Vault['read'];
-  vault.on = vi.fn(() => ({})) as unknown as Vault['on'];
+  vault.read = vi.fn(async (_f: TFile) => initialText);
+  vault.on = vi.fn(() => ({}));
   const app = new App();
   (app as unknown as { vault: Vault }).vault = vault;
   (app as unknown as { workspace: Workspace }).workspace = new Workspace();
@@ -172,7 +171,7 @@ describe('KanbanView — undo/redo invalidate render generation', () => {
 
     const target = findCardByText(view, 'Alpha');
     expect(target).toBeTruthy();
-    const inbox = store!.getState().board.lanes.find((l) => l.title === 'Inbox')!;
+    expect(store!.getState().board.lanes.some((l) => l.title === 'Inbox')).toBe(true);
     const done = store!.getState().board.lanes.find((l) => l.title === 'Done')!;
 
     // Mutate → undo → set up the redo stack.

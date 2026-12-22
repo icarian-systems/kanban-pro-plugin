@@ -54,11 +54,11 @@ function makeRecordingApp(initialText: string, file: TFile): { app: App; vault: 
   };
   vault.on = vi.fn(
     (name: string, cb: (...args: unknown[]) => void): unknown => {
-      if (name === 'modify') vault.__modifyListeners.push(cb as ModifyListener);
+      if (name === 'modify') vault.__modifyListeners.push(cb);
       return { _name: name };
     },
   ) as unknown as Vault['on'];
-  vault.read = vi.fn(async (_f: TFile): Promise<string> => vault.__content) as Vault['read'];
+  vault.read = vi.fn(async (_f: TFile): Promise<string> => vault.__content);
 
   const app = new App();
   (app as unknown as { vault: Vault }).vault = vault;
@@ -174,7 +174,7 @@ describe('KanbanView — foreign-write read-only banner', () => {
     // This test fires setViewData ONLY (no vault modify) and asserts the
     // foreign write routes through the recovery-diff path.
     const file = makeFile('Board.md', 1_000);
-    const { app, vault: _vault } = makeRecordingApp(BOARD_SRC, file);
+    const { app } = makeRecordingApp(BOARD_SRC, file);
 
     const leaf = new WorkspaceLeaf();
     view = new KanbanView(leaf);

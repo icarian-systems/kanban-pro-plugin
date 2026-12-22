@@ -97,10 +97,10 @@ function installWindowSpies() {
     added,
     removed,
     restore: () => {
-      window.addEventListener = realAdd as typeof window.addEventListener;
-      window.removeEventListener = realRemove as typeof window.removeEventListener;
-      document.addEventListener = realDocAdd as typeof document.addEventListener;
-      document.removeEventListener = realDocRemove as typeof document.removeEventListener;
+      window.addEventListener = realAdd;
+      window.removeEventListener = realRemove;
+      document.addEventListener = realDocAdd;
+      document.removeEventListener = realDocRemove;
     },
   };
 }
@@ -182,13 +182,13 @@ function buildStubPlugin(app: App): TrackedPlugin {
     this.register(() => el.remove());
     this.registerDomEventTracked(el, 'pointerdown', () => {});
     this.registerInterval(window.setInterval(() => {}, 60_000));
-  }.bind(plugin) as Plugin['onload'];
+  }.bind(plugin);
 
   (plugin as unknown as Plugin).onunload = function (this: TrackedPlugin) {
     for (const r of this.registered) {
       if (r.teardown) r.teardown();
     }
-  }.bind(plugin) as Plugin['onunload'];
+  }.bind(plugin);
   return plugin;
 }
 
@@ -215,7 +215,7 @@ describe('plugin lifecycle: no leaks on onunload', () => {
     const realPlugin = await tryLoadRealPlugin(app);
     const plugin = (realPlugin as TrackedPlugin | null) ?? buildStubPlugin(app);
 
-    plugin.onload();
+    await plugin.onload();
     expect(plugin.registered.length).toBeGreaterThan(0);
 
     plugin.onunload();
@@ -229,7 +229,7 @@ describe('plugin lifecycle: no leaks on onunload', () => {
     const realPlugin = await tryLoadRealPlugin(app);
     const plugin = (realPlugin as TrackedPlugin | null) ?? buildStubPlugin(app);
 
-    plugin.onload();
+    await plugin.onload();
     plugin.onunload();
 
     // React 18 marks containers with `__reactContainer$<id>` props. Walk
@@ -249,7 +249,7 @@ describe('plugin lifecycle: no leaks on onunload', () => {
     const realPlugin = await tryLoadRealPlugin(app);
     const plugin = (realPlugin as TrackedPlugin | null) ?? buildStubPlugin(app);
 
-    plugin.onload();
+    await plugin.onload();
     plugin.onunload();
 
     // dnd-kit doesn't expose a global registry, but a leaked DndContext
@@ -271,7 +271,7 @@ describe('plugin lifecycle: no leaks on onunload', () => {
     const realPlugin = await tryLoadRealPlugin(app);
     const plugin = (realPlugin as TrackedPlugin | null) ?? buildStubPlugin(app);
 
-    plugin.onload();
+    await plugin.onload();
     plugin.onunload();
 
     // The architectural rule: never raw addEventListener on
@@ -286,7 +286,7 @@ describe('lifecycle: idempotent onunload', () => {
   it('calling onunload twice is safe (no throw, no double-teardown)', async () => {
     const app = new App();
     const plugin = buildStubPlugin(app);
-    plugin.onload();
+    await plugin.onload();
     plugin.onunload();
     const before = plugin.teardownCount;
     expect(() => plugin.onunload()).not.toThrow();

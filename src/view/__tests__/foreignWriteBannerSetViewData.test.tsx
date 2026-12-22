@@ -54,11 +54,11 @@ function makeRecordingApp(initialText: string, _file: TFile): { app: App; vault:
   };
   vault.on = vi.fn(
     (name: string, cb: (...args: unknown[]) => void): unknown => {
-      if (name === 'modify') vault.__modifyListeners.push(cb as ModifyListener);
+      if (name === 'modify') vault.__modifyListeners.push(cb);
       return { _name: name };
     },
   ) as unknown as Vault['on'];
-  vault.read = vi.fn(async (_f: TFile): Promise<string> => vault.__content) as Vault['read'];
+  vault.read = vi.fn(async (_f: TFile): Promise<string> => vault.__content);
 
   const app = new App();
   (app as unknown as { vault: Vault }).vault = vault;

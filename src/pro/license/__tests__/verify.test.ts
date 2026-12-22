@@ -6,7 +6,7 @@
  * tests we patch the keys module at runtime with a real keypair.
  */
 import * as ed from '@noble/ed25519';
-import { sha512 } from '@noble/hashes/sha512';
+import { sha512 } from '@noble/hashes/sha2';
 import { describe, it, expect, beforeAll } from 'vitest';
 import { base64urlEncode, bytesToHex, verifyToken } from '../verify';
 

@@ -30,7 +30,6 @@ import {
   TFile,
 } from 'obsidian';
 import { createRoot, type Root } from 'react-dom/client';
-import * as React from 'react';
 
 import { parseBoard } from '@/core/parser';
 import { BoardRoot } from '@/ui/BoardRoot';
@@ -126,16 +125,16 @@ export function registerEmbedProcessor(plugin: Plugin): void {
       if (!target) continue;
       // Look for embed widgets in or under the mutated node.
       const root =
-        (target as Element).closest?.('.view-content, .markdown-source-view, .markdown-reading-view') ??
+        target.closest?.('.view-content, .markdown-source-view, .markdown-reading-view') ??
         target;
-      if (!(root instanceof HTMLElement)) continue;
+      if (!root.instanceOf(HTMLElement)) continue;
       // Cheap selector scan; mountEmbed itself is idempotent.
       const candidates = root.querySelectorAll<HTMLElement>(
         '.internal-embed[src], .markdown-embed[src], .cm-embed-block[src]',
       );
       if (candidates.length === 0) continue;
       // Resolve the source path from the leaf this DOM belongs to.
-      const leafEl = root.closest('.workspace-leaf') as HTMLElement | null;
+      const leafEl = root.closest('.workspace-leaf');
       let sourcePath = '';
       if (leafEl) {
         plugin.app.workspace.iterateAllLeaves((leaf) => {
@@ -150,7 +149,7 @@ export function registerEmbedProcessor(plugin: Plugin): void {
       scanForEmbeds(plugin, root, sourcePath, null);
     }
   });
-  observer.observe(document.body, { childList: true, subtree: true });
+  observer.observe(activeDocument.body, { childList: true, subtree: true });
   plugin.register(() => observer.disconnect());
 }
 
@@ -192,7 +191,7 @@ async function hydrateFileEmbed(
   const target = plugin.app.metadataCache.getFirstLinkpathDest(src, sourcePath);
   if (!target || !(target instanceof TFile)) return;
   const cache = plugin.app.metadataCache.getFileCache(target);
-  const fm = cache?.frontmatter as Record<string, unknown> | undefined;
+  const fm = cache?.frontmatter;
   if (!fm || fm['kanban-plugin'] !== 'board') return;
 
   // Skip if we've already taken over this embed (the MutationObserver
@@ -233,11 +232,9 @@ function mountEmbed(
     // Render a small notice in place of the board.
     clearChildren(hostEl);
     hostEl.dataset.kanbanProEmbed = 'mounted';
-    const notice = document.createElement('div');
-    notice.className = 'kanban-pro-embed-error';
+    const notice = hostEl.createDiv({ cls: 'kanban-pro-embed-error' });
     notice.textContent = 'Could not render embedded board: ' +
       (parsed.errors[0]?.message ?? 'unknown parse error');
-    hostEl.appendChild(notice);
     return;
   }
 
@@ -260,9 +257,7 @@ function mountEmbed(
   clearChildren(hostEl);
   hostEl.dataset.kanbanProEmbed = 'mounted';
   hostEl.classList.add('kanban-pro-embed-host');
-  const mountPoint = document.createElement('div');
-  mountPoint.className = 'kanban-pro-embed';
-  hostEl.appendChild(mountPoint);
+  const mountPoint = hostEl.createDiv({ cls: 'kanban-pro-embed' });
 
   const root = createRoot(mountPoint);
 

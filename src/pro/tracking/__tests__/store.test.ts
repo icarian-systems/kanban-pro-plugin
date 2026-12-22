@@ -32,7 +32,7 @@ describe('createTrackingStore — start/stop lifecycle', () => {
   it('start returns a new in-flight entry and stop closes it', async () => {
     const host = makeHost();
     const clock = makeClock();
-    const store = createTrackingStore(host as unknown as import('obsidian').Plugin, {
+    const store = createTrackingStore(host, {
       now: clock.now,
       newId: () => 'fixed-id',
     });
@@ -52,7 +52,7 @@ describe('createTrackingStore — start/stop lifecycle', () => {
 
   it('getActive returns the running entry across cards, undefined when idle', async () => {
     const host = makeHost();
-    const store = createTrackingStore(host as unknown as import('obsidian').Plugin);
+    const store = createTrackingStore(host);
 
     expect(store.getActive()).toBeUndefined();
     const started = await store.start('card-7');
@@ -65,7 +65,7 @@ describe('createTrackingStore — start/stop lifecycle', () => {
 
   it('start while running is idempotent on cardId', async () => {
     const host = makeHost();
-    const store = createTrackingStore(host as unknown as import('obsidian').Plugin);
+    const store = createTrackingStore(host);
 
     const first = await store.start('card-1');
     const second = await store.start('card-1');
@@ -75,7 +75,7 @@ describe('createTrackingStore — start/stop lifecycle', () => {
 
   it('start while running rotates the note when one is provided', async () => {
     const host = makeHost();
-    const store = createTrackingStore(host as unknown as import('obsidian').Plugin);
+    const store = createTrackingStore(host);
 
     const first = await store.start('card-1', 'a');
     const second = await store.start('card-1', 'b');
@@ -85,7 +85,7 @@ describe('createTrackingStore — start/stop lifecycle', () => {
 
   it('stop on a card with no running timer returns undefined', async () => {
     const host = makeHost();
-    const store = createTrackingStore(host as unknown as import('obsidian').Plugin);
+    const store = createTrackingStore(host);
     expect(await store.stop('card-1')).toBeUndefined();
   });
 });
@@ -94,7 +94,7 @@ describe('createTrackingStore — wall-clock totals', () => {
   it('totalMs sums closed entries plus current in-flight', async () => {
     const host = makeHost();
     const clock = makeClock();
-    const store = createTrackingStore(host as unknown as import('obsidian').Plugin, {
+    const store = createTrackingStore(host, {
       now: clock.now,
     });
 
@@ -118,7 +118,7 @@ describe('createTrackingStore — wall-clock totals', () => {
     // definition of wall-clock-diff.
     const host = makeHost();
     const clock = makeClock();
-    const store = createTrackingStore(host as unknown as import('obsidian').Plugin, {
+    const store = createTrackingStore(host, {
       now: clock.now,
     });
     await store.start('c1');
@@ -133,7 +133,7 @@ describe('createTrackingStore — persistence', () => {
   it('persists entries through loadData/saveData', async () => {
     const host = makeHost();
     const clock = makeClock();
-    const store1 = createTrackingStore(host as unknown as import('obsidian').Plugin, {
+    const store1 = createTrackingStore(host, {
       now: clock.now,
       newId: () => 'persisted-id',
     });
@@ -148,7 +148,7 @@ describe('createTrackingStore — persistence', () => {
     expect(entries).toHaveLength(1);
 
     // Spin up a second store backed by the same host — entries should rehydrate.
-    const store2 = createTrackingStore(host as unknown as import('obsidian').Plugin, {
+    const store2 = createTrackingStore(host, {
       now: clock.now,
     });
     // Force load via any read op.
@@ -158,7 +158,7 @@ describe('createTrackingStore — persistence', () => {
 
   it('coexists with other plugin-data keys (does not clobber them)', async () => {
     const host = makeHost({ savedViews: [{ id: 'sv1' }] });
-    const store = createTrackingStore(host as unknown as import('obsidian').Plugin);
+    const store = createTrackingStore(host);
     await store.start('c1');
     expect(host.snapshot().savedViews).toEqual([{ id: 'sv1' }]);
     expect(host.snapshot()[TRACKING_STORAGE_KEY]).toBeDefined();
@@ -173,7 +173,7 @@ describe('createTrackingStore — persistence', () => {
         ],
       },
     });
-    const store = createTrackingStore(host as unknown as import('obsidian').Plugin);
+    const store = createTrackingStore(host);
     // Trigger lazy load via any async API.
     await store.stop('other');
     expect(store.history('c')).toHaveLength(1);
@@ -183,7 +183,7 @@ describe('createTrackingStore — persistence', () => {
 describe('createTrackingStore — onChange', () => {
   it('fires on start and stop', async () => {
     const host = makeHost();
-    const store = createTrackingStore(host as unknown as import('obsidian').Plugin);
+    const store = createTrackingStore(host);
     const cb = vi.fn();
     store.onChange(cb);
     await store.start('c1');
@@ -194,7 +194,7 @@ describe('createTrackingStore — onChange', () => {
 
   it('returns an unsubscribe fn', async () => {
     const host = makeHost();
-    const store = createTrackingStore(host as unknown as import('obsidian').Plugin);
+    const store = createTrackingStore(host);
     const cb = vi.fn();
     const off = store.onChange(cb);
     off();

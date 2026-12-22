@@ -195,7 +195,7 @@ const arbOp = (laneIds: string[]): fc.Arbitrary<Op> => {
     { weight: 3, arbitrary: fc.record({
       kind: fc.constant('flush' as const),
     }) },
-  ) as fc.Arbitrary<Op>;
+  );
 };
 
 // ────────────────────────────────────────────────────────────────────────

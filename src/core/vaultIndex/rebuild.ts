@@ -76,7 +76,7 @@ export function summarizeBoard(
   // Title comes from frontmatter['title'] if present, else the file basename.
   const fmTitle =
     typeof board.frontmatter['title'] === 'string'
-      ? (board.frontmatter['title'] as string)
+      ? board.frontmatter['title']
       : undefined;
   const basename = path.replace(/^.*\//, '').replace(/\.md$/i, '');
   const title = fmTitle && fmTitle.length > 0 ? fmTitle : basename;

@@ -486,9 +486,7 @@ function canonicalize(board: Board): string {
   const newline = board.fileTrivia.newline;
   const parts: string[] = [];
   if (board.fileTrivia.bom) parts.push('﻿');
-  if (Object.keys(board.frontmatter).length > 0 || true) {
-    parts.push(renderFrontmatter(board, newline));
-  }
+  parts.push(renderFrontmatter(board, newline));
   const normalLanes = board.lanes.filter((l) => l.kind !== 'archive');
   const archiveLanes = board.lanes.filter((l) => l.kind === 'archive');
   for (const lane of normalLanes) {

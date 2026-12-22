@@ -30,8 +30,8 @@ import { KanbanView } from '@/view/KanbanView';
 
 function makeApp(initialText: string): { app: App; vault: Vault } {
   const vault = new Vault();
-  vault.read = vi.fn(async (_f: TFile) => initialText) as Vault['read'];
-  vault.on = vi.fn(() => ({})) as unknown as Vault['on'];
+  vault.read = vi.fn(async (_f: TFile) => initialText);
+  vault.on = vi.fn(() => ({}));
   const app = new App();
   (app as unknown as { vault: Vault }).vault = vault;
   (app as unknown as { workspace: Workspace }).workspace = new Workspace();
@@ -197,7 +197,7 @@ describe('KanbanView.setViewData — synchronous foreign-write detection', () =>
     const beforeBoard = store!.getState().board;
 
     file.stat = { ctime: 0, mtime: 5_000, size: 0 };
-    const echoBytes = view!.getViewData();
+    const echoBytes = view.getViewData();
     file.stat.size = echoBytes.length;
     await act(async () => {
       view!.setViewData(echoBytes, false);

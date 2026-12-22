@@ -71,9 +71,7 @@ export class DashboardView extends ItemView {
     while (this.contentEl.firstChild) {
       this.contentEl.removeChild(this.contentEl.firstChild);
     }
-    const mount = document.createElement('div');
-    mount.className = 'kanban-pro-dashboard-mount';
-    this.contentEl.appendChild(mount);
+    const mount = this.contentEl.createDiv({ cls: 'kanban-pro-dashboard-mount' });
 
     this.reactRoot = createRoot(mount);
 

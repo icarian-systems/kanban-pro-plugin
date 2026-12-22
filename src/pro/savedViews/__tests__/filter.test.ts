@@ -241,6 +241,14 @@ describe('localTodayIso', () => {
 });
 
 describe('encode/decode filter', () => {
+  it('preserves UTF-8 share links and rejects malformed UTF-8', () => {
+    const filter = { text: 'café 🗂' };
+    const link = Buffer.from(JSON.stringify(filter)).toString('base64url');
+    expect(encodeFilter(filter)).toBe(link);
+    expect(decodeFilter(link)).toEqual(filter);
+    expect(decodeFilter(btoa('{"text":"\xff"}'))).toBeNull();
+  });
+
   it('round-trips', () => {
     const f = { text: 'foo', tags: ['a', 'b'], done: false };
     const encoded = encodeFilter(f);

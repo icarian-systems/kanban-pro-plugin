@@ -80,7 +80,7 @@ const EMOJI_TRIGGERS: string[] = Object.keys(EMOJI_TABLE).sort((a, b) => b.lengt
 /* -------------------------------------------------------------- */
 
 const DIGIT_RE = /[0-9]/;
-const TAG_CHAR_RE = /[\p{L}\p{N}_/\-]/u;
+const TAG_CHAR_RE = /[\p{L}\p{N}_/-]/u;
 const BLOCKID_CHAR_RE = /[A-Za-z0-9-]/;
 const KEY_CHAR_RE = /[A-Za-z0-9_\- ]/;
 

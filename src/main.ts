@@ -609,11 +609,12 @@ export default class KanbanProPlugin extends Plugin {
     // Kick off a one-off vault index rebuild after onload returns so we
     // don't block plugin boot. The dashboard's first open will see live
     // data either way.
-    setTimeout(() => {
+    const rebuildTimer = window.setTimeout(() => {
       void this.vaultIndex?.rebuild().catch((err) => {
         log.warn('initial vault-index rebuild failed', err);
       });
     }, 0);
+    this.register(() => window.clearTimeout(rebuildTimer));
 
     // Weekly background license revalidate (LIC-7). The FSM's
     // idle-boundary rule (pro/license/state.ts) holds queued transitions
@@ -658,7 +659,7 @@ export default class KanbanProPlugin extends Plugin {
     this.registerInterval(revocationsIntervalId);
   }
 
-  async onunload(): Promise<void> {
+  onunload(): void {
     log.info('unloading kanban-pro');
     // Detach all leaves of our view types — Obsidian then disposes them,
     // which routes through KanbanView.onClose → teardownSession (where
@@ -714,7 +715,7 @@ export default class KanbanProPlugin extends Plugin {
     if (!(file instanceof TFile)) return;
     if (file.extension !== 'md') return;
     const cache = this.app.metadataCache.getFileCache(file);
-    const fm = cache?.frontmatter as Record<string, unknown> | undefined;
+    const fm = cache?.frontmatter;
     if (!fm || fm['kanban-plugin'] !== 'board') return;
 
     // Find every leaf whose Markdown view is currently showing this file.
@@ -749,9 +750,7 @@ export default class KanbanProPlugin extends Plugin {
 
   private async createPersonalPlan2027Board(): Promise<void> {
     const path = this.uniqueBoardPath(PERSONAL_PLAN_2027_BASENAME);
-    const file = (await (this.app.vault as unknown as {
-      create: (p: string, c: string) => Promise<TFile>;
-    }).create(path, renderPersonalPlan2027Markdown())) as TFile;
+    const file = await this.app.vault.create(path, renderPersonalPlan2027Markdown());
     const leaf = this.app.workspace.getLeaf(true);
     await leaf.openFile(file);
   }
@@ -782,9 +781,7 @@ export default class KanbanProPlugin extends Plugin {
       renderSettingsBlock({ 'kanban-plugin': 'board' }),
     ].join('\n');
 
-    const file = (await (this.app.vault as unknown as {
-      create: (p: string, c: string) => Promise<TFile>;
-    }).create(path, content)) as TFile;
+    const file = await this.app.vault.create(path, content);
     const leaf = this.app.workspace.getLeaf(true);
     await leaf.openFile(file);
   }
@@ -800,9 +797,7 @@ export default class KanbanProPlugin extends Plugin {
   private async createStarterBoard(): Promise<void> {
     const path = this.uniqueBoardPath(STARTER_BOARD_BASENAME);
     const content = renderStarterBoardMarkdown();
-    const file = (await (this.app.vault as unknown as {
-      create: (p: string, c: string) => Promise<TFile>;
-    }).create(path, content)) as TFile;
+    const file = await this.app.vault.create(path, content);
     const leaf = this.app.workspace.getLeaf(true);
     await leaf.openFile(file);
   }
@@ -923,7 +918,7 @@ export default class KanbanProPlugin extends Plugin {
     // whether the metadata cache has caught up.
     if (!activeView) {
       const cache = this.app.metadataCache.getFileCache(activeFile);
-      const fm = cache?.frontmatter as Record<string, unknown> | undefined;
+      const fm = cache?.frontmatter;
       if (!fm || fm['kanban-plugin'] !== 'board') {
         new Notice(
           'Validate board: active file has no `kanban-plugin: board` frontmatter.',

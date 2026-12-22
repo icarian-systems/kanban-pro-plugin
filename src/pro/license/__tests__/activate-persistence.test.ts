@@ -34,7 +34,7 @@
  * waits for the fire-and-forget FSM persist, and asserts the final blob.
  */
 import * as ed from '@noble/ed25519';
-import { sha512 } from '@noble/hashes/sha512';
+import { sha512 } from '@noble/hashes/sha2';
 import { describe, it, expect, beforeAll, beforeEach, vi } from 'vitest';
 import { __resetSettingRegistry, __findSettingByName } from '@/__mocks__/obsidian';
 import { PUBLIC_KEYS } from '@/pro/license/keys';

@@ -223,7 +223,10 @@ export function localTodayIso(now: Date = new Date()): string {
 
 /** Stable string fingerprint of a filter, used by saved-view share URLs. */
 export function encodeFilter(f: ViewFilter): string {
-  return btoa(unescape(encodeURIComponent(JSON.stringify(f))))
+  const bytes = new TextEncoder().encode(JSON.stringify(f));
+  let binary = '';
+  for (const byte of bytes) binary += String.fromCharCode(byte);
+  return btoa(binary)
     .replace(/\+/g, '-')
     .replace(/\//g, '_')
     .replace(/=+$/, '');
@@ -233,7 +236,9 @@ export function decodeFilter(s: string): ViewFilter | null {
   try {
     const pad = s.length % 4 === 2 ? '==' : s.length % 4 === 3 ? '=' : '';
     const b64 = s.replace(/-/g, '+').replace(/_/g, '/') + pad;
-    return JSON.parse(decodeURIComponent(escape(atob(b64)))) as ViewFilter;
+    const bytes = Uint8Array.from(atob(b64), (c) => c.charCodeAt(0));
+    const json = new TextDecoder('utf-8', { fatal: true, ignoreBOM: true }).decode(bytes);
+    return JSON.parse(json) as ViewFilter;
   } catch {
     return null;
   }

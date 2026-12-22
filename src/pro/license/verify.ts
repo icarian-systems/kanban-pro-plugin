@@ -17,7 +17,7 @@
  */
 
 import * as ed from '@noble/ed25519';
-import { sha512 } from '@noble/hashes/sha512';
+import { sha512 } from '@noble/hashes/sha2';
 import { getPublicKey } from './keys';
 
 // @noble/ed25519 v2 doesn't ship its own hash — the caller wires SHA-512.

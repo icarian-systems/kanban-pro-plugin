@@ -53,7 +53,9 @@ export function createSaveQueue<S>(opts: SaveQueueOptions<S>): SaveQueue<S> {
   const onError = opts.onError;
 
   let pending: { snapshot: S } | null = null;
-  let timerId: ReturnType<typeof setTimeout> | null = null;
+  // Capture one timer owner for both scheduling and cancellation, including Node tests.
+  const timers = typeof window === 'undefined' ? { setTimeout, clearTimeout } : window;
+  let timerId: ReturnType<typeof timers.setTimeout> | null = null;
   let inFlight: Promise<void> | null = null;
   // If a schedule() lands while a flush is in flight, we stash the
   // newest snapshot here and re-arm the timer after the current flush
@@ -62,7 +64,7 @@ export function createSaveQueue<S>(opts: SaveQueueOptions<S>): SaveQueue<S> {
 
   const clearTimer = () => {
     if (timerId !== null) {
-      clearTimeout(timerId);
+      timers.clearTimeout(timerId);
       timerId = null;
     }
   };
@@ -83,7 +85,7 @@ export function createSaveQueue<S>(opts: SaveQueueOptions<S>): SaveQueue<S> {
 
   const armTimer = () => {
     clearTimer();
-    timerId = setTimeout(() => {
+    timerId = timers.setTimeout(() => {
       timerId = null;
       void runFlush();
     }, debounceMs);

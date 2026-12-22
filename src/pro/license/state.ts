@@ -442,7 +442,14 @@ function parseActivationString(s: string): ActivationParams {
   const trimmed = s.trim();
   if (trimmed.startsWith('{')) {
     const j = JSON.parse(trimmed) as Record<string, unknown>;
-    return { email: String(j.email ?? ''), key: String(j.key ?? '') };
+    const field = (value: unknown): string => {
+      if (value == null) return '';
+      if (typeof value === 'string' || typeof value === 'number' || typeof value === 'boolean') {
+        return String(value);
+      }
+      throw new Error('Invalid activation fields');
+    };
+    return { email: field(j.email), key: field(j.key) };
   }
   const pipe = trimmed.indexOf('|');
   if (pipe > 0) {

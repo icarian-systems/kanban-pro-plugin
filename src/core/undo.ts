@@ -41,7 +41,6 @@ export function createUndoStack(opts: UndoStackOptions = {}): UndoStack {
   const capacity = opts.capacity ?? 50;
   const past: Board[] = [];
   const future: Board[] = [];
-  let gestureOpen = false;
 
   const trim = (arr: Board[]) => {
     while (arr.length > capacity) arr.shift();
@@ -49,7 +48,7 @@ export function createUndoStack(opts: UndoStackOptions = {}): UndoStack {
 
   return {
     beginGesture(): void {
-      gestureOpen = true;
+      // Only commitGesture records a snapshot.
     },
 
     commitGesture(snapshot: Board): void {
@@ -57,11 +56,10 @@ export function createUndoStack(opts: UndoStackOptions = {}): UndoStack {
       trim(past);
       // Any commit invalidates the redo branch (standard editor semantics).
       future.length = 0;
-      gestureOpen = false;
     },
 
     cancelGesture(): void {
-      gestureOpen = false;
+      // No pending snapshot to discard.
     },
 
     undo(current: Board): Board | null {
@@ -91,7 +89,6 @@ export function createUndoStack(opts: UndoStackOptions = {}): UndoStack {
     clear(): void {
       past.length = 0;
       future.length = 0;
-      gestureOpen = false;
     },
   };
 }

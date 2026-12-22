@@ -1,7 +1,6 @@
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { App, Modal, TFile, WorkspaceLeaf } from 'obsidian';
 import KanbanPlugin from '@/main';
-import { installObsidianDom } from '@/ui/__tests__/obsidianDom';
 
 vi.mock('obsidian', async (importOriginal) => {
   const host = await importOriginal<typeof import('obsidian')>();
@@ -14,10 +13,10 @@ const cleanup: Array<() => void> = [];
 beforeEach(() => {
   vi.useFakeTimers();
   vi.setSystemTime(new Date(2026, 11, 21));
-  installObsidianDom();
-  HTMLElement.prototype.setAttr = HTMLElement.prototype.setAttribute;
+  vi.stubGlobal('activeDocument', document);
+  HTMLElement.prototype.setAttr = function (name, value) { this.setAttribute(name, String(value)); };
   const app = new App();
-  app.workspace.onLayoutReady = (ready) => ready();
+  app.workspace.onLayoutReady = (ready) => { ready(); };
   app.vault.getMarkdownFiles = () => [];
   Object.assign(app.vault, { adapter: { exists: async () => false, write: vi.fn() } });
   plugin = new KanbanPlugin(app, {
@@ -28,11 +27,22 @@ beforeEach(() => {
   plugin.register = (dispose) => { cleanup.push(dispose); };
 });
 
-afterEach(async () => {
-  await plugin.onunload();
+afterEach(() => {
+  plugin.onunload();
   cleanup.splice(0).reverse().forEach((dispose) => dispose());
   vi.restoreAllMocks();
+  vi.unstubAllGlobals();
   vi.useRealTimers();
+});
+
+it('cancels the initial rebuild if unloaded before the next tick', async () => {
+  vi.spyOn(plugin, 'loadData').mockResolvedValue({ hasSeenOnboarding: true });
+  await plugin.onload();
+  const rebuild = vi.spyOn(plugin.vaultIndex!, 'rebuild');
+  plugin.onunload();
+  cleanup.splice(0).reverse().forEach((dispose) => dispose());
+  await vi.advanceTimersByTimeAsync(1);
+  expect(rebuild).not.toHaveBeenCalled();
 });
 
 it('focuses an existing dashboard tab without opening another', async () => {
@@ -42,11 +52,12 @@ it('focuses an existing dashboard tab without opening another', async () => {
   const workspace = plugin.app.workspace;
   const existing = new WorkspaceLeaf();
   workspace.getLeavesOfType = () => [existing];
-  workspace.setActiveLeaf = vi.fn();
+  const setActiveLeaf = vi.fn();
+  workspace.setActiveLeaf = setActiveLeaf;
   const getLeaf = vi.spyOn(workspace, 'getLeaf');
   const command = commands.mock.calls.find(([c]) => c.id === 'kanban-pro-open-dashboard');
   await command?.[0].callback?.();
-  expect(workspace.setActiveLeaf).toHaveBeenCalledWith(existing, { focus: true });
+  expect(setActiveLeaf).toHaveBeenCalledWith(existing, { focus: true });
   expect(getLeaf).not.toHaveBeenCalled();
 });
 
@@ -66,7 +77,7 @@ it.each([
   expect(open).toHaveBeenCalledTimes(primary ? 1 : 0);
   if (primary) {
     const modal = open.mock.contexts[0] as Modal;
-    modal.onOpen();
+    await modal.onOpen();
     expect(modal.contentEl.querySelector('button')?.textContent).toBe(primary);
     expect(modal.contentEl.textContent).not.toMatch(/\bpro\b|upgrade|learn more|buy/i);
   }

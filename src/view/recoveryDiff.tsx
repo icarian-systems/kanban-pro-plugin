@@ -54,9 +54,7 @@ export function mountRecoveryDiff(
   container: HTMLElement,
   props: RecoveryDiffProps,
 ): MountedRecoveryDiff {
-  const host = document.createElement('div');
-  host.className = 'kanban-pro-recovery-diff-host';
-  container.appendChild(host);
+  const host = container.createDiv({ cls: 'kanban-pro-recovery-diff-host' });
 
   const root: Root = createRoot(host);
   let disposed = false;

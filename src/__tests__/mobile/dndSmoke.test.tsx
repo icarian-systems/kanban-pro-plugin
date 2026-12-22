@@ -30,7 +30,6 @@ import {
   useSensors,
   type DragEndEvent,
 } from '@dnd-kit/core';
-import * as React from 'react';
 
 // ────────────────────────────────────────────────────────────────────────
 // In-test fixture: a draggable Card and a droppable Lane wired to DndContext.

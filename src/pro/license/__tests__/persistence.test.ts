@@ -17,7 +17,7 @@
  *      the cold-start auto-activation path.
  */
 import * as ed from '@noble/ed25519';
-import { sha512 } from '@noble/hashes/sha512';
+import { sha512 } from '@noble/hashes/sha2';
 import { describe, it, expect, beforeAll, vi } from 'vitest';
 import { PUBLIC_KEYS } from '../keys';
 import { base64urlEncode, bytesToHex } from '../verify';

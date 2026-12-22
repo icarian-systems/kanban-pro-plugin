@@ -15,7 +15,7 @@
  * file is reserved for settings — the index is a cache, mixing them would
  * bloat the settings round-trip.
  */
-import type { Plugin, TAbstractFile, TFile, TFolder, EventRef } from 'obsidian';
+import type { Plugin, TAbstractFile, TFile, EventRef } from 'obsidian';
 import { parseBoard } from '@/core/parser';
 import { log } from '@/shared/log';
 import { summarizeBoard } from './rebuild';
@@ -70,7 +70,7 @@ function isKanbanFile(
 ): boolean {
   if (file.extension !== 'md') return false;
   const cache = metadataCache.getFileCache(file);
-  const fm = cache?.frontmatter as Record<string, unknown> | undefined;
+  const fm = cache?.frontmatter;
   return fm?.[KANBAN_FRONTMATTER_KEY] === KANBAN_FRONTMATTER_VALUE;
 }
 
@@ -150,8 +150,7 @@ export function createVaultIndex(plugin: Plugin): VaultIndex {
 
   // Derive the cache path from the install folder so a manifest `id`
   // rename can never leave the index writing to a stale directory.
-  const configDir =
-    (plugin.app.vault as { configDir?: string }).configDir ?? '.obsidian';
+  const configDir = plugin.app.vault.configDir;
   const indexPath = `${configDir}/plugins/${plugin.manifest.id}/index.json`;
 
   const data: InternalEntries = { byPath: new Map() };

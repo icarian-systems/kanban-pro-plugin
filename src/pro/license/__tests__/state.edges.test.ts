@@ -20,7 +20,7 @@
  *       (clears persistence) and surfaces a `lastError`.
  */
 import * as ed from '@noble/ed25519';
-import { sha512 } from '@noble/hashes/sha512';
+import { sha512 } from '@noble/hashes/sha2';
 import { describe, it, expect, beforeAll, beforeEach, vi } from 'vitest';
 import { PUBLIC_KEYS } from '../keys';
 import { base64urlEncode, bytesToHex } from '../verify';
@@ -48,6 +48,14 @@ vi.mock('../remote', () => ({
 }));
 
 import { LicenseFSMClass } from '../state';
+import { activate } from '../remote';
+
+it('does not send object-valued activation fields to the license server', async () => {
+  const fsm = new LicenseFSMClass();
+  const gate = await fsm.activate('{"email":{},"key":["invalid"]}');
+  expect(activate).not.toHaveBeenCalled();
+  expect(gate.tier).toBe('free');
+});
 
 async function signToken(payload: object, signingKey: Uint8Array = priv): Promise<string> {
   const json = JSON.stringify(payload);

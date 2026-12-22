@@ -464,12 +464,7 @@ export class KanbanView extends TextFileView {
     // Clear contentEl, mount a single root, render BoardRoot.
     this.contentEl.empty?.();
     while (this.contentEl.firstChild) this.contentEl.removeChild(this.contentEl.firstChild);
-    const mountPoint = this.contentEl.createDiv?.('kanban-pro-mount') ?? (() => {
-      const d = document.createElement('div');
-      d.className = 'kanban-pro-mount';
-      this.contentEl.appendChild(d);
-      return d;
-    })();
+    const mountPoint = this.contentEl.createDiv({ cls: 'kanban-pro-mount' });
 
     const root = createRoot(mountPoint);
     session.reactRoot = root;
@@ -753,7 +748,7 @@ export class KanbanView extends TextFileView {
     // Reopen the file in the default Markdown view.
     void this.app.workspace.getLeaf('split').openFile(this.file, {
       state: { mode: 'source' },
-    } as unknown as Parameters<WorkspaceLeaf['openFile']>[1]);
+    });
   }
 
   private reportError(): void {
@@ -847,7 +842,7 @@ export class KanbanView extends TextFileView {
       },
     });
 
-    this.session.recoveryDispose = mounted.dispose;
+    this.session.recoveryDispose = () => mounted.dispose();
     this.session.cleanup.add('recovery-diff', () => mounted.dispose());
   }
 

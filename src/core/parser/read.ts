@@ -24,7 +24,7 @@ import remarkParse from 'remark-parse';
 import remarkGfm from 'remark-gfm';
 import { visit } from 'unist-util-visit';
 import { parse as parseYaml } from 'yaml';
-import type { Root, Heading, List, ListItem, Paragraph, Text } from 'mdast';
+import type { Root, Heading, ListItem, Paragraph, Text } from 'mdast';
 
 import type {
   Board,
@@ -82,7 +82,7 @@ export function parseBoard(source: string): ParseResult {
   // 5. parse body via remark; we operate on the redacted body so
   //    remark's line/column numbers continue to match the original
   //    source 1-for-1.
-  const tree = unified().use(remarkParse).use(remarkGfm).parse(body) as Root;
+  const tree = unified().use(remarkParse).use(remarkGfm).parse(body);
 
   // 6. walk top-level: alternating ## headings and lists.
   const lanes = walkLanes(tree, source, lineStarts, sentinels, errors);
@@ -249,7 +249,7 @@ function walkLanes(
     }
 
     if (node.type !== 'heading') continue;
-    const heading = node as Heading;
+    const heading = node;
     if (heading.depth !== 2) continue;
 
     const title = headingText(heading);
@@ -270,7 +270,7 @@ function walkLanes(
     let endIdx = children.length;
     for (let j = i + 1; j < children.length; j++) {
       const n = children[j];
-      if (n.type === 'heading' && (n as Heading).depth === 2) {
+      if (n.type === 'heading' && n.depth === 2) {
         endIdx = j;
         break;
       }
@@ -284,7 +284,7 @@ function walkLanes(
     }
 
     const lastChild = children[endIdx - 1];
-    const lastChildPos = nodeRange(lastChild as any, lineStarts);
+    const lastChildPos = nodeRange(lastChild, lineStarts);
     const laneEnd = lastChildPos?.end ?? headingPos.end;
 
     // Walk lane content for **Complete** marker and the card list.
@@ -295,16 +295,16 @@ function walkLanes(
 
       // **Complete** lane marker: a paragraph whose single child is a
       // single strong-node containing the literal text "Complete".
-      if (child.type === 'paragraph' && isCompleteMarkerParagraph(child as Paragraph)) {
+      if (child.type === 'paragraph' && isCompleteMarkerParagraph(child)) {
         if (kind !== 'archive') kind = 'complete';
         continue;
       }
 
       if (child.type === 'list') {
-        const list = child as List;
+        const list = child;
         for (const item of list.children) {
           if (item.type !== 'listItem') continue;
-          const card = listItemToCard(item as ListItem, ctx);
+          const card = listItemToCard(item, ctx);
           if (card) cards.push(card);
         }
       }
@@ -357,18 +357,18 @@ function listItemToCard(item: ListItem, ctx: WalkCtx): Card | null {
   for (const child of item.children) {
     if (child.type === 'paragraph') {
       if (!text) {
-        text = paragraphText(child as Paragraph);
+        text = paragraphText(child);
       } else {
         // multi-paragraph card: join with newlines, preserves
         // semantic content for hashing/inline-meta even though the
         // writer will re-emit from byte slice when unchanged.
-        text += '\n' + paragraphText(child as Paragraph);
+        text += '\n' + paragraphText(child);
       }
     } else if (child.type === 'list') {
       // nested list = subtasks
-      for (const sub of (child as List).children) {
+      for (const sub of child.children) {
         if (sub.type !== 'listItem') continue;
-        const st = listItemToSubtask(sub as ListItem, ctx);
+        const st = listItemToSubtask(sub, ctx);
         if (st) subtasks.push(st);
       }
     }
@@ -391,7 +391,7 @@ function listItemToSubtask(item: ListItem, ctx: WalkCtx): Subtask | null {
   const pos = nodeRange(item, ctx.lineStarts);
   const text = item.children
     .filter((c) => c.type === 'paragraph')
-    .map((c) => paragraphText(c as Paragraph))
+    .map((c) => paragraphText(c))
     .join(' ');
   return {
     id: nextId('S', ctx.subtaskCounter),

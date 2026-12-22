@@ -24,7 +24,7 @@
  * `pro · licensed` without any network call.
  */
 import * as ed from '@noble/ed25519';
-import { sha512 } from '@noble/hashes/sha512';
+import { sha512 } from '@noble/hashes/sha2';
 import { describe, it, expect, beforeAll, vi } from 'vitest';
 import { PUBLIC_KEYS } from '../keys';
 import { base64urlEncode, bytesToHex, base64urlDecode } from '../verify';
@@ -46,7 +46,7 @@ vi.mock('../remote', () => ({
   getLicenseServerBaseUrl: () => 'http://test',
 }));
 
-import { LicenseFSMClass } from '../state';
+import { LicenseFSMClass, type PersistedLicense } from '../state';
 
 async function signToken(payload: object): Promise<string> {
   const json = JSON.stringify(payload);
@@ -96,7 +96,7 @@ function makeHost(seed: Record<string, unknown> = {}) {
   // Persistence pair shaped exactly like main.ts.onload — save mutates
   // settings.persistedLicense and flushes to the data blob.
   const persistence = {
-    load: vi.fn(async () => (data.persistedLicense ?? null) as ReturnType<typeof Object> | null),
+    load: vi.fn(async () => (data.persistedLicense ?? null) as PersistedLicense | null),
     save: vi.fn(async (p: unknown) => {
       data = { ...data, persistedLicense: p };
       (settings as { persistedLicense: unknown }).persistedLicense = p;

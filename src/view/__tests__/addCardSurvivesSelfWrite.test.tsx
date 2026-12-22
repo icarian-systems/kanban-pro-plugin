@@ -40,11 +40,11 @@ function makeRecordingApp(initialText: string): { app: App; vault: RecordingVaul
   };
   vault.on = vi.fn(
     (name: string, cb: (...args: unknown[]) => void): unknown => {
-      if (name === 'modify') vault.__modifyListeners.push(cb as ModifyListener);
+      if (name === 'modify') vault.__modifyListeners.push(cb);
       return { _name: name };
     },
   ) as unknown as Vault['on'];
-  vault.read = vi.fn(async (_f: TFile): Promise<string> => vault.__content) as Vault['read'];
+  vault.read = vi.fn(async (_f: TFile): Promise<string> => vault.__content);
 
   const app = new App();
   (app as unknown as { vault: Vault }).vault = vault;
@@ -111,7 +111,7 @@ describe('KanbanView — "+ Add card" placeholder survives our own save echo', (
     // Simulate clicking "+ Add card": an empty placeholder card.
     let newId = '';
     act(() => {
-      newId = store.addCard!(laneId);
+      newId = store.addCard(laneId);
     });
     expect(store.selectCardIds(laneId)).toContain(newId);
     expect(store.selectCardIds(laneId).length).toBe(before + 1);

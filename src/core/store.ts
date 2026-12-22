@@ -374,7 +374,7 @@ export function createBoardStore(opts: CreateBoardStoreOptions): BoardStore {
     },
 
     moveCard: (cardId, fromLaneId, toLaneId, toIndex) => {
-      applyMutation(set as never, get, onMutate, (draft) => {
+      applyMutation(set, get, onMutate, (draft) => {
         const fromLane = draft.lanes.find((l) => l.id === fromLaneId);
         const toLane = draft.lanes.find((l) => l.id === toLaneId);
         if (!fromLane || !toLane) return;
@@ -404,7 +404,7 @@ export function createBoardStore(opts: CreateBoardStoreOptions): BoardStore {
       ) {
         card = { ...card, meta: parseInlineMeta(card.text).meta };
       }
-      applyMutation(set as never, get, onMutate, (draft) => {
+      applyMutation(set, get, onMutate, (draft) => {
         const lane = draft.lanes.find((l) => l.id === laneId);
         if (!lane) return;
         // Block ids must be unique vault-wide. If a card with this id already
@@ -421,7 +421,7 @@ export function createBoardStore(opts: CreateBoardStoreOptions): BoardStore {
     },
 
     editCard: (cardId, patch) => {
-      applyMutation(set as never, get, onMutate, (draft) => {
+      applyMutation(set, get, onMutate, (draft) => {
         for (const lane of draft.lanes) {
           const card = lane.cards.find((c) => c.id === cardId);
           if (card) {
@@ -453,7 +453,7 @@ export function createBoardStore(opts: CreateBoardStoreOptions): BoardStore {
     },
 
     deleteCard: (cardId) => {
-      applyMutation(set as never, get, onMutate, (draft) => {
+      applyMutation(set, get, onMutate, (draft) => {
         for (const lane of draft.lanes) {
           const idx = lane.cards.findIndex((c) => c.id === cardId);
           if (idx !== -1) {
@@ -465,7 +465,7 @@ export function createBoardStore(opts: CreateBoardStoreOptions): BoardStore {
     },
 
     moveLane: (laneId, toIndex) => {
-      applyMutation(set as never, get, onMutate, (draft) => {
+      applyMutation(set, get, onMutate, (draft) => {
         const idx = draft.lanes.findIndex((l) => l.id === laneId);
         if (idx === -1) return;
         const [lane] = draft.lanes.splice(idx, 1);
@@ -479,7 +479,7 @@ export function createBoardStore(opts: CreateBoardStoreOptions): BoardStore {
         typeof laneOrTitle === 'string' || laneOrTitle === undefined
           ? makeLane(typeof laneOrTitle === 'string' ? laneOrTitle : 'New lane')
           : laneOrTitle;
-      applyMutation(set as never, get, onMutate, (draft) => {
+      applyMutation(set, get, onMutate, (draft) => {
         const idx = index ?? draft.lanes.length;
         draft.lanes.splice(
           Math.max(0, Math.min(idx, draft.lanes.length)),
@@ -491,7 +491,7 @@ export function createBoardStore(opts: CreateBoardStoreOptions): BoardStore {
     },
 
     editLane: (laneId, patch) => {
-      applyMutation(set as never, get, onMutate, (draft) => {
+      applyMutation(set, get, onMutate, (draft) => {
         const lane = draft.lanes.find((l) => l.id === laneId);
         if (!lane) return;
         if (patch.title !== undefined) lane.title = patch.title;
@@ -500,7 +500,7 @@ export function createBoardStore(opts: CreateBoardStoreOptions): BoardStore {
     },
 
     deleteLane: (laneId) => {
-      applyMutation(set as never, get, onMutate, (draft) => {
+      applyMutation(set, get, onMutate, (draft) => {
         const idx = draft.lanes.findIndex((l) => l.id === laneId);
         if (idx === -1) return;
         draft.lanes.splice(idx, 1);
@@ -508,7 +508,7 @@ export function createBoardStore(opts: CreateBoardStoreOptions): BoardStore {
     },
 
     archiveCard: (cardId) => {
-      applyMutation(set as never, get, onMutate, (draft) => {
+      applyMutation(set, get, onMutate, (draft) => {
         let archive = draft.lanes.find((l) => l.kind === 'archive');
         if (!archive) {
           // Create an Archive lane if it doesn't exist. The parser is the
@@ -520,7 +520,7 @@ export function createBoardStore(opts: CreateBoardStoreOptions): BoardStore {
             kind: 'archive',
             cards: [],
             collapsed: true,
-          } as Draft<Lane>;
+          };
           draft.lanes.push(archive);
         }
         for (const lane of draft.lanes) {
@@ -542,7 +542,7 @@ export function createBoardStore(opts: CreateBoardStoreOptions): BoardStore {
       // avoids holding any reference into the now-revoked Immer draft.
       let transitionedToDone = false;
       let homeLaneId: LaneId | null = null;
-      applyMutation(set as never, get, onMutate, (draft) => {
+      applyMutation(set, get, onMutate, (draft) => {
         for (const lane of draft.lanes) {
           const card = lane.cards.find((c) => c.id === cardId);
           if (card) {
@@ -572,7 +572,7 @@ export function createBoardStore(opts: CreateBoardStoreOptions): BoardStore {
       if (!completedCard) return;
       const next = applyCompletion(completedCard, new Date());
       if (!next) return;
-      applyMutation(set as never, get, onMutate, (draft) => {
+      applyMutation(set, get, onMutate, (draft) => {
         const lane = draft.lanes.find((l) => l.id === homeLaneId);
         if (!lane) return;
         const idx = lane.cards.findIndex((c) => c.id === cardId);
@@ -582,7 +582,7 @@ export function createBoardStore(opts: CreateBoardStoreOptions): BoardStore {
     },
 
     toggleSubtaskDone: (cardId, subtaskId) => {
-      applyMutation(set as never, get, onMutate, (draft) => {
+      applyMutation(set, get, onMutate, (draft) => {
         for (const lane of draft.lanes) {
           const card = lane.cards.find((c) => c.id === cardId);
           if (!card) continue;
@@ -600,7 +600,7 @@ export function createBoardStore(opts: CreateBoardStoreOptions): BoardStore {
       // Routes through the same logic; declared separately so the UI
       // can call `store.toggleSubtask(...)` without naming the `Done`
       // suffix.
-      applyMutation(set as never, get, onMutate, (draft) => {
+      applyMutation(set, get, onMutate, (draft) => {
         for (const lane of draft.lanes) {
           const card = lane.cards.find((c) => c.id === cardId);
           if (!card) continue;
@@ -614,7 +614,7 @@ export function createBoardStore(opts: CreateBoardStoreOptions): BoardStore {
     },
 
     editSubtask: (cardId, subtaskId, text) => {
-      applyMutation(set as never, get, onMutate, (draft) => {
+      applyMutation(set, get, onMutate, (draft) => {
         for (const lane of draft.lanes) {
           const card = lane.cards.find((c) => c.id === cardId);
           if (!card) continue;
@@ -629,7 +629,7 @@ export function createBoardStore(opts: CreateBoardStoreOptions): BoardStore {
 
     addSubtask: (cardId, text) => {
       const subtask = makeSubtask(text);
-      applyMutation(set as never, get, onMutate, (draft) => {
+      applyMutation(set, get, onMutate, (draft) => {
         for (const lane of draft.lanes) {
           const card = lane.cards.find((c) => c.id === cardId);
           if (card) {
@@ -642,7 +642,7 @@ export function createBoardStore(opts: CreateBoardStoreOptions): BoardStore {
     },
 
     deleteSubtask: (cardId, subtaskId) => {
-      applyMutation(set as never, get, onMutate, (draft) => {
+      applyMutation(set, get, onMutate, (draft) => {
         for (const lane of draft.lanes) {
           const card = lane.cards.find((c) => c.id === cardId);
           if (!card) continue;
@@ -679,7 +679,7 @@ export function createBoardStore(opts: CreateBoardStoreOptions): BoardStore {
         const board = get().board;
         for (const lane of board.lanes) {
           if (lane.cards.some((c) => c.id === cardId)) {
-            (get() as BoardStoreState).moveCard(cardId, lane.id, toLaneId, toIndex);
+            get().moveCard(cardId, lane.id, toLaneId, toIndex);
             return;
           }
         }
@@ -687,7 +687,7 @@ export function createBoardStore(opts: CreateBoardStoreOptions): BoardStore {
       }
       gesture.touched = true;
       applyMutation(
-        set as never,
+        set,
         get,
         onMutate,
         (draft) => {
@@ -731,7 +731,7 @@ export function createBoardStore(opts: CreateBoardStoreOptions): BoardStore {
       set((s) => ({ ...s, board: pre }));
       // No onMutate — cancellation does not produce a save.
     },
-  })) as UseBoundStore<StoreApi<BoardStoreState>>;
+  }));
 
   // Attach selector methods to the store object. These exist alongside
   // Zustand's call-as-hook signature (store(selector, eq)). UI components
