@@ -4,6 +4,19 @@ All notable changes to Kanban Pro are documented here. Format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); the project
 adheres to [Semantic Versioning](https://semver.org/).
 
+## [1.0.12] — 2026-12-22
+
+### Changed
+
+- Added a searchable board preferences entry for newer Obsidian versions while retaining the existing settings panes.
+- Load the host CodeMirror editor lazily and keep the text area if editing has started or the host module is unavailable.
+- Added the recommended Obsidian lint checks to the release checklist.
+
+### Fixed
+
+- Bind board focus and menu keyboard handlers to the window containing the board. Cancel the pending initial index rebuild on plugin unload.
+- Reject malformed object-valued licence fields before sending an activation request.
+
 ## [1.0.11] — 2026-12-21
 
 ### Changed
